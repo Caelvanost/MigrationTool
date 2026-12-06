@@ -9,3 +9,5 @@ R13 Résoudre les métadonnées de projet non ambiguës. R14 Inventorier les ré
 R16 Créer un différentiel de deux snapshots vérifiés, reconstruire une archive complète et refuser une base incorrecte ou une charge altérée. R17 Réutiliser les paramètres de sauvegarde avec remplacement de l'export, contrôle du périmètre et non-écrasement.
 
 R18 Chiffrer/authentifier les fichiers par phrase de passe avec sel et nonce aléatoires. R19 Refuser les conteneurs altérés, tronqués, mauvais mots de passe et destinations existantes. R20 Ne jamais enregistrer les mots de passe ni publier de clair non authentifié ; maintenir la lecture des ZIP ordinaires sans dépendance optionnelle.
+
+R21 Fournir un build Windows x64 autonome GUI/CLI et vérifier le CLI compilé avec une fixture. R22 Regrouper les fonctions par onglets et signaler les traitements actifs. R23 Journal facultatif minimal, borné et effaçable, sans chemins, contenu ou secrets.

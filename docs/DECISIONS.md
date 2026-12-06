@@ -19,3 +19,6 @@
 
 - ADR-014 : cryptography facultative, AES-256-GCM avec PBKDF2-HMAC-SHA256 (600 000 itérations), format MTENC001 et en-tête authentifié. Pas de primitive cryptographique réimplémentée ni de secret en arguments CLI.
 - ADR-015 : authentifier avant écriture du clair, puis revérifier avant publication exclusive ; conserver toutes les sources. Chiffrement comme enveloppe indépendante du moteur ZIP.
+
+- ADR-016 : PyInstaller onefile Windows x64, deux points d'entrée GUI et CLI, build CI avec tests et SHA-256 ; pas de signature ni de release automatique.
+- ADR-017 : journal SQLite minimal opt-in à chaque session, 500 entrées, aucune donnée utilisateur descriptive. Barre d'activité indéterminée plutôt qu'un pourcentage fictif.

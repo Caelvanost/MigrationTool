@@ -16,3 +16,6 @@
 
 - Le conteneur .mtenc nécessite cryptography et MigrationTool ; format non audité indépendamment. Mot de passe perdu = données irrécupérables. Limite 55 Gio.
 - Les ZIP sources, profils et fichiers déchiffrés restent en clair ; pas d'effacement sécurisé. Une interruption brutale peut laisser des fichiers temporaires. Préférer un volume chiffré. La vérification cryptographique ne valide pas la structure ZIP.
+
+- L'historique GUI est un journal minimal, pas un catalogue de sauvegardes. Les entrées SQLite ne sont pas chiffrées ; effacer le journal ne constitue pas un effacement sécurisé. Pas de pourcentage de progression ni d'annulation d'une tâche en cours.
+- Exécutables Windows x64 non signés, artefacts CI temporaires. Test de lancement GUI manuel requis ; smoke test automatisé CLI uniquement.

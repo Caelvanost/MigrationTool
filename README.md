@@ -1,6 +1,14 @@
-# MigrationTool v0.5.0
+# MigrationTool v0.6.0
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
+
+## Distribution Windows x64
+
+Le workflow [Windows build](https://github.com/Caelvanost/MigrationTool/actions) construit deux exécutables autonomes (GUI et CLI), avec cryptography embarquée. Après un run réussi, télécharger l'artefact MigrationTool-Windows-x64 depuis le run, extraire le ZIP puis lancer MigrationTool.exe. SHA256SUMS.txt permet de vérifier les téléchargements. Les binaires ne sont pas signés ; ne pas désactiver les protections Windows. L'artefact CI expire après 30 jours et n'est pas une release stable.
+
+Pour construire localement avec Python 3.12 x64, depuis PowerShell :
+
+    .\scripts\build-windows.ps1
 
 ## Démarrage
 
@@ -16,6 +24,10 @@ Aucune dépendance pip pour les ZIP non chiffrés. Pour le chiffrement : python 
 3. En option, choisir le dossier Codex (souvent %USERPROFILE%\.codex) après fermeture de Codex et/ou un dossier de documents de passation.
 4. Enregistrer un nouveau ZIP, le vérifier, le restaurer dans un nouveau dossier.
 5. Sur le nouveau compte, créer les projets, importer les documents de référence et copier les instructions.
+
+## Interface v0.6.0
+
+Quatre onglets : Conversations, Sauvegardes, Sécurité et Historique. Les tâches en cours affichent une barre d'activité indéterminée (pas un pourcentage). Le compteur distingue la sélection des résultats visibles. Le journal est facultatif, désactivé à chaque lancement, limité à 500 opérations GUI. Il contient seulement l'heure UTC, le type d'opération et le résultat ; ni chemins, ni noms de projets, ni contenu, ni mots de passe. Il est stocké dans %LOCALAPPDATA%/MigrationTool/history.sqlite3 sous Windows et peut être vidé depuis l'onglet Historique. Il ne recense pas les fichiers d'archive ni les opérations CLI.
 
 ## Ligne de commande
 

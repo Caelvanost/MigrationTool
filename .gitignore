@@ -19,3 +19,6 @@ profil*.json
 profile*.json
 
 *.mtenc
+
+*.exe
+*.spec

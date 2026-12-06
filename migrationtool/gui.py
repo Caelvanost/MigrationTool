@@ -9,12 +9,15 @@ from .catalog import save_profile, apply_profile, searchable_content, matches
 from .differential import create_differential, rebuild_full
 from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
 from .encryption import encrypt_file, decrypt_file, verify_encrypted
+from .history import History
+from . import __version__
 
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("MigrationTool — ChatGPT & Codex")
-        root.geometry("1000x700")
+        root.title(f"MigrationTool {__version__} — ChatGPT & Codex")
+        root.geometry("1050x720")
+        root.minsize(850, 580)
         self.chats = []
         self.source = None
         self.content_index = {}
@@ -29,9 +32,17 @@ class App:
         self.status = tk.StringVar(value="Choisir un export ou un dossier Codex.")
         self.jobs = queue.Queue()
         self.busy = False
+        self.history = History()
+        self.record_history = tk.BooleanVar(value=False)
+        self.selection_status = tk.StringVar(value="0 conversation")
         frame = ttk.Frame(root, padding=12)
         frame.pack(fill="both", expand=True)
-        toolbar = ttk.Frame(frame)
+        notebook = ttk.Notebook(frame)
+        notebook.pack(fill="both", expand=True)
+        chats_tab, backup_tab, security_tab, history_tab = [ttk.Frame(notebook, padding=10) for _ in range(4)]
+        for tab, label in ((chats_tab, "Conversations"), (backup_tab, "Sauvegardes"), (security_tab, "Sécurité"), (history_tab, "Historique")):
+            notebook.add(tab, text=label)
+        toolbar = ttk.Frame(chats_tab)
         toolbar.pack(fill="x")
         self.buttons = []
         for label, fn in (("Importer ZIP / JSON", self.load), ("Classer la sélection", self.assign),
@@ -40,25 +51,26 @@ class App:
             b = ttk.Button(toolbar, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
-        row = ttk.Frame(frame)
+        row = ttk.Frame(chats_tab)
         row.pack(fill="x", pady=8)
         ttk.Label(row, text="Rechercher :").pack(side="left")
         ttk.Entry(row, textvariable=self.search).pack(side="left", fill="x", expand=True, padx=8)
         ttk.Checkbutton(row, text="Contenu (toutes branches)", variable=self.full_text, command=self.refresh).pack(side="left")
         self.search.trace_add("write", lambda *_: self.schedule_search())
-        profiles = ttk.Frame(frame)
+        profiles = ttk.Frame(chats_tab)
         profiles.pack(fill="x", pady=4)
         for label, fn in (("Enregistrer le classement", self.save_classification), ("Charger le classement", self.load_classification), ("Inventaire de l’export", self.inspect)):
             b = ttk.Button(profiles, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
-        advanced = ttk.Frame(frame)
+        advanced = ttk.LabelFrame(backup_tab, text="Différentiels et profils", padding=8)
         advanced.pack(fill="x", pady=4)
         for label, fn in (("Créer différentiel", self.make_delta), ("Reconstruire ZIP", self.rebuild), ("Créer profil", self.make_profile), ("Exécuter profil", self.run_profile)):
             b = ttk.Button(advanced, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
-        security = ttk.Frame(frame)
+        ttk.Label(security_tab, text="Chiffrement facultatif des fichiers .mtenc. Les sources restent en clair.", wraplength=760).pack(anchor="w", pady=8)
+        security = ttk.Frame(security_tab)
         security.pack(fill="x", pady=4)
         for label, fn in (("Chiffrer un fichier", lambda: self.crypto("encrypt")),
                           ("Déchiffrer", lambda: self.crypto("decrypt")),
@@ -66,7 +78,8 @@ class App:
             b = ttk.Button(security, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
-        table = ttk.Frame(frame)
+        ttk.Label(chats_tab, textvariable=self.selection_status).pack(anchor="w", pady=4)
+        table = ttk.Frame(chats_tab)
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=("project", "title"), show="headings", selectmode="extended")
         self.tree.heading("project", text="Projet")
@@ -78,25 +91,67 @@ class App:
         scroll.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
         self.tree.bind("<Double-1>", lambda _: self.preview())
+        self.tree.bind("<<TreeviewSelect>>", lambda _: self.update_selection())
+        ttk.Label(backup_tab, text="Sources et périmètre : la sélection des conversations est définie dans le premier onglet.", wraplength=760).pack(anchor="w", pady=8)
         for label, var in (("Codex (optionnel)", self.codex), ("Documents / mémoire (optionnel)", self.documents)):
-            row = ttk.Frame(frame)
+            row = ttk.Frame(backup_tab)
             row.pack(fill="x", pady=4)
             ttk.Label(row, text=label, width=32).pack(side="left")
             ttk.Entry(row, textvariable=var).pack(side="left", fill="x", expand=True)
             ttk.Button(row, text="Parcourir", command=lambda v=var: self.pick_dir(v)).pack(side="left")
-        ttk.Checkbutton(frame, text="Inclure l'export original COMPLET du compte", variable=self.original).pack(anchor="w")
-        ttk.Checkbutton(frame, text="Inclure les pièces jointes repérables (compte entier, inclut l'original)", variable=self.attachments).pack(anchor="w")
-        ttk.Checkbutton(frame, text="Pièces jointes liées à la sélection uniquement (sans export original)", variable=self.linked_attachments).pack(anchor="w")
-        ttk.Label(frame, text="Archives non chiffrées : conserver dans un emplacement privé. Fermer Codex avant sa sauvegarde.", wraplength=950).pack(anchor="w", pady=5)
-        row = ttk.Frame(frame)
-        row.pack(fill="x")
-        for label, fn in (("Vérifier une archive", self.verify), ("Comparer deux archives", self.compare), ("Restaurer dans un nouveau dossier", self.restore)):
+        ttk.Checkbutton(backup_tab, text="Inclure l'export original COMPLET du compte", variable=self.original).pack(anchor="w")
+        ttk.Checkbutton(backup_tab, text="Inclure les pièces jointes repérables (compte entier, inclut l'original)", variable=self.attachments).pack(anchor="w")
+        ttk.Checkbutton(backup_tab, text="Pièces jointes liées à la sélection uniquement (sans export original)", variable=self.linked_attachments).pack(anchor="w")
+        ttk.Label(backup_tab, text="Archives non chiffrées : conserver dans un emplacement privé. Fermer Codex avant sa sauvegarde.", wraplength=950).pack(anchor="w", pady=5)
+        row = ttk.Frame(backup_tab)
+        row.pack(fill="x", pady=6)
+        for label, fn in (("Exporter sélection / sources", self.save), ("Vérifier une archive", self.verify), ("Comparer deux archives", self.compare), ("Restaurer dans un nouveau dossier", self.restore)):
             b = ttk.Button(row, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
+        ttk.Label(history_tab, text="Journal facultatif : date UTC, type d'opération et résultat uniquement. Aucun chemin, message ou mot de passe.", wraplength=760).pack(anchor="w", pady=6)
+        ttk.Checkbutton(history_tab, text="Enregistrer les opérations pendant cette session", variable=self.record_history).pack(anchor="w")
+        history_controls = ttk.Frame(history_tab)
+        history_controls.pack(fill="x", pady=8)
+        for label, fn in (("Actualiser", self.refresh_history), ("Effacer le journal", self.clear_history)):
+            b = ttk.Button(history_controls, text=label, command=fn)
+            b.pack(side="left", padx=3)
+            self.buttons.append(b)
+        history_frame = ttk.Frame(history_tab)
+        history_frame.pack(fill="both", expand=True)
+        self.history_tree = ttk.Treeview(history_frame, columns=("date", "operation", "status"), show="headings")
+        for key, label in (("date", "Date UTC"), ("operation", "Opération"), ("status", "Résultat")):
+            self.history_tree.heading(key, text=label)
+        history_scroll = ttk.Scrollbar(history_frame, orient="vertical", command=self.history_tree.yview)
+        self.history_tree.configure(yscrollcommand=history_scroll.set)
+        history_scroll.pack(side="right", fill="y")
+        self.history_tree.pack(fill="both", expand=True)
+        self.refresh_history()
+        self.progress = ttk.Progressbar(frame, mode="indeterminate")
+        self.progress.pack(fill="x", pady=(8, 0))
         ttk.Label(frame, textvariable=self.status, wraplength=950).pack(anchor="w", pady=6)
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
+
+    def update_selection(self):
+        self.selection_status.set(f"{len(self.tree.selection())} sélectionnée(s) — {len(self.tree.get_children())} visible(s) / {len(self.chats)} importée(s)")
+
+    def refresh_history(self):
+        try:
+            rows = self.history.entries()
+            self.history_tree.delete(*self.history_tree.get_children())
+            for date, operation, status in rows:
+                self.history_tree.insert("", "end", values=(date, operation, "Réussi" if status == "success" else "Échec"))
+        except Exception:
+            self.status.set("Journal local indisponible.")
+
+    def clear_history(self):
+        if messagebox.askyesno("Journal", "Effacer définitivement les entrées du journal local ?"):
+            try:
+                self.history.clear()
+                self.refresh_history()
+            except Exception:
+                messagebox.showwarning("Journal", "Impossible d'effacer le journal.")
 
     def close(self):
         if self.busy:
@@ -114,34 +169,50 @@ class App:
         if path:
             var.set(path)
 
-    def work(self, fn, done):
+    def work(self, fn, done, operation=None):
         if self.busy:
             return
         self.busy = True
         self.status.set("Traitement en cours…")
+        self.progress.start(12)
+        record = self.record_history.get()
         for button in self.buttons:
             button.configure(state="disabled")
         def worker():
             try:
-                self.jobs.put((done, fn(), None))
+                result, error = fn(), None
             except Exception as exc:
-                self.jobs.put((done, None, str(exc)))
+                result, error = None, str(exc)
+            journal_error = False
+            if record and operation:
+                try:
+                    self.history.append(operation, error is None)
+                except Exception:
+                    journal_error = True
+            self.jobs.put((done, result, error, journal_error))
         threading.Thread(target=worker, daemon=True).start()
 
     def poll(self):
         try:
-            done, result, error = self.jobs.get_nowait()
+            done, result, error, journal_error = self.jobs.get_nowait()
         except queue.Empty:
             self.root.after(100, self.poll)
             return
         self.busy = False
+        self.progress.stop()
         for button in self.buttons:
             button.configure(state="normal")
         if error is not None:
             self.status.set("Échec : " + error)
             messagebox.showerror("Erreur", error)
         else:
-            done(result)
+            try:
+                done(result)
+            except Exception as exc:
+                messagebox.showerror("Interface", str(exc))
+        self.refresh_history()
+        if journal_error:
+            messagebox.showwarning("Journal", "L’opération a terminé, mais son résultat n’a pas pu être enregistré dans le journal.")
         self.root.after(100, self.poll)
 
     def load(self):
@@ -153,7 +224,7 @@ class App:
                 self.source = path
                 self.refresh()
                 self.status.set(f"{len(chats)} conversations importées.")
-            self.work(lambda: load_export(path), done)
+            self.work(lambda: load_export(path), done, "import")
 
     def refresh(self):
         if not hasattr(self, "tree"):
@@ -172,6 +243,7 @@ class App:
                 self.tree.insert("", "end", iid=c.key, values=(c.project, c.title))
                 if c.key in old:
                     self.tree.selection_add(c.key)
+        self.update_selection()
 
     def selected(self):
         keys = set(self.tree.selection())
@@ -197,7 +269,7 @@ class App:
         if path:
             chats = list(self.chats)
             self.work(lambda: save_profile(path, chats),
-                      lambda r: messagebox.showinfo("Classement", f"{r['saved']} affectations enregistrées ; {r['ambiguous']} ambiguës ignorées. Fichier privé, non chiffré."))
+                      lambda r: messagebox.showinfo("Classement", f"{r['saved']} affectations enregistrées ; {r['ambiguous']} ambiguës ignorées. Fichier privé, non chiffré."), "classification-save")
 
     def load_classification(self):
         if not self.chats:
@@ -225,7 +297,7 @@ class App:
             widget.insert("1.0", json.dumps(report, ensure_ascii=False, indent=2))
             widget.configure(state="disabled")
             self.status.set("Inventaire terminé.")
-        self.work(lambda: inspect_export(source, chats), done)
+        self.work(lambda: inspect_export(source, chats), done, "inspect")
 
     def zip_pair(self, second_title):
         first = filedialog.askopenfilename(title="Sauvegarde complète de référence", filetypes=[("ZIP", "*.zip")])
@@ -243,12 +315,12 @@ class App:
             def done(result):
                 self.status.set("Différentiel créé et reconstruction vérifiée.")
                 messagebox.showinfo("Différentiel", f"{result['changed']} fichiers ajoutés/modifiés ; {result['removed']} retirés. Conserver la sauvegarde complète de référence.")
-            self.work(lambda: create_differential(*paths), done)
+            self.work(lambda: create_differential(*paths), done, "delta")
 
     def rebuild(self):
         paths = self.zip_pair("Archive différentielle")
         if paths:
-            self.work(lambda: rebuild_full(*paths), lambda result: self.report("ZIP complet reconstruit", result))
+            self.work(lambda: rebuild_full(*paths), lambda result: self.report("ZIP complet reconstruit", result), "rebuild")
 
     def make_profile(self):
         if self.linked_attachments.get() and (self.original.get() or self.attachments.get()):
@@ -273,7 +345,7 @@ class App:
             def done(_):
                 self.status.set("Profil enregistré.")
                 messagebox.showinfo("Profil", "Les chemins et options sont enregistrés, pas les messages. Garder ce fichier privé.")
-            self.work(lambda: save_backup_profile(path, settings), done)
+            self.work(lambda: save_backup_profile(path, settings), done, "profile-save")
 
     def run_profile(self):
         path = filedialog.askopenfilename(title="Profil de sauvegarde", filetypes=[("JSON", "*.json")])
@@ -298,7 +370,7 @@ class App:
         output = filedialog.asksaveasfilename(title="Nouvelle sauvegarde", defaultextension=".zip", filetypes=[("ZIP", "*.zip")])
         if output:
             self.work(lambda: run_backup_profile(settings, output, export_override=override),
-                      lambda result: self.report("Sauvegarde du profil vérifiée", result))
+                      lambda result: self.report("Sauvegarde du profil vérifiée", result), "profile-run")
 
     def crypto(self, action):
         source = filedialog.askopenfilename(title="Fichier source",
@@ -335,7 +407,7 @@ class App:
         def done(_):
             self.status.set(result_message)
             messagebox.showinfo("Chiffrement", result_message)
-        self.work(fn, done)
+        self.work(fn, done, "verify-encrypted" if action == "verify" else action)
 
     def compare(self):
         a = filedialog.askopenfilename(title="Ancienne sauvegarde", filetypes=[("Sauvegarde ZIP", "*.zip")])
@@ -354,7 +426,7 @@ class App:
             widget.insert("end", f"Fichiers inchangés : {result['unchanged']}")
             widget.configure(state="disabled")
             self.status.set("Comparaison terminée.")
-        self.work(lambda: compare_backups(a, b), done)
+        self.work(lambda: compare_backups(a, b), done, "compare")
 
     def preview(self):
         chats = self.selected()
@@ -397,7 +469,7 @@ class App:
         if output:
             self.work(lambda: create_backup(output, chats, codex=codex, documents=docs, original=original,
                                             attachments=attachments, linked_source=linked_source),
-                      lambda result: self.report("Sauvegarde vérifiée", result))
+                      lambda result: self.report("Sauvegarde vérifiée", result), "backup")
 
     def report(self, title, manifest):
         text = f"{title} : {manifest['conversations']} conversations."
@@ -409,7 +481,7 @@ class App:
     def verify(self):
         path = filedialog.askopenfilename(filetypes=[("Sauvegarde ZIP", "*.zip")])
         if path:
-            self.work(lambda: verify_backup(path), lambda result: self.report("Intégrité confirmée", result))
+            self.work(lambda: verify_backup(path), lambda result: self.report("Intégrité confirmée", result), "verify")
 
     def restore(self):
         path = filedialog.askopenfilename(filetypes=[("Sauvegarde ZIP", "*.zip")])
@@ -425,7 +497,7 @@ class App:
             messagebox.showerror("Erreur", "Nom de dossier invalide.")
             return
         destination = Path(parent) / name
-        self.work(lambda: restore_backup(path, destination), lambda result: self.report("Restauration terminée", result))
+        self.work(lambda: restore_backup(path, destination), lambda result: self.report("Restauration terminée", result), "restore")
 
 def launch():
     root = tk.Tk()

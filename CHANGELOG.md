@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+- Interface à quatre onglets, compteur de sélection et barre d'activité.
+- Journal d'opérations GUI opt-in, sans chemins ni contenu.
+- Build Windows x64 GUI et CLI PyInstaller, smoke test CLI et artefact CI avec SHA-256.
+
 ## 0.5.0
 - Enveloppe .mtenc AES-256-GCM facultative, phrase de passe et dérivation PBKDF2.
 - Chiffrement, vérification et déchiffrement GUI/CLI ; sources conservées.

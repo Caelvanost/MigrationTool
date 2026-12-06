@@ -9,3 +9,5 @@ En 0.3.0, l'export sélectif permet d'éviter d'inclure le compte entier dans un
 En 0.4.0, la sauvegarde différentielle conserve les modifications par rapport à une archive complète unique ; l'utilisateur doit conserver cette base. Les profils ne sont pas des tâches automatiques, ni des copies de conversations.
 
 En 0.5.0, l'enveloppe chiffrée est facultative et indépendante du format de sauvegarde. Les sources en clair restent présentes ; aucune suppression automatique ou récupération de mot de passe.
+
+En 0.6.0, l'objectif est de distribuer une application Windows autonome. Le journal local est facultatif et limité à des métadonnées opérationnelles, sans chemins ni contenu. Les artefacts de CI ne constituent pas une release stable.

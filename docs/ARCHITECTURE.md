@@ -9,3 +9,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  differential.py : delta.json (format, empreinte base, manifeste cible, fichiers modifiés et retirés), payload/ ; reconstruction de ZIP schema 1 par vérification des tailles et SHA-256. backup_profiles.py : validation JSON, chargement des options et orchestration du moteur core. Aucune chaîne de deltas ni tâche planifiée.
 
  encryption.py : enveloppe binaire MTENC001, header big endian (magic 8, sel 16, nonce 12, taille uint64), ciphertext de longueur égale au clair, tag 16. Header AAD. KDF fixe par version. Déchiffrement à deux passes, fichier temporaire puis publication exclusive. Les ZIP ordinaires restent inchangés.
+
+ history.py : SQLite local, liste blanche d'opérations, résultat booléen et horodatage, rétention 500. GUI : quatre onglets, worker unique, barre d'activité. windows_gui.py/windows_cli.py : points d'entrée absolus pour PyInstaller ; scripts/build-windows.ps1 et workflow windows-build.yml assurent compilation, smoke test CLI et artefacts SHA-256.
