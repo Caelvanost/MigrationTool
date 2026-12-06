@@ -1,4 +1,4 @@
-# MigrationTool v0.8.0
+# MigrationTool v0.8.1
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -59,6 +59,8 @@ Pour la lecture Zstandard à partir des sources, installer requirements-codex.tx
 L'onglet « Changement de compte » propose une procédure guidée, sans modifier l'installation. Réutiliser un ZIP Codex existant créé avant la déconnexion, ou créer une sauvegarde AVANT après fermeture complète de ChatGPT/Codex. Se connecter manuellement au nouveau compte, vérifier les projets et conversations réellement visibles, fermer l'application puis créer une sauvegarde APRÈS. Comparer les deux ZIP et conserver le rapport JSON privé. Il est possible de préparer une récupération documentaire depuis le ZIP AVANT.
 
 Le rapport compare les fichiers par chemin et SHA-256, ainsi que les identifiants de threads/projets présents dans la base d'état, les associations projet et le statut archivé si disponibles. Les tables mémoire et historique sont comparées par présence d'identifiants de conversation et nombre de lignes, pas par contenu. Les métadonnées creator_account_id/creator_user_id, si présentes des deux côtés, sont comparées uniquement dans SQLite ; seules les quantités identiques, différentes ou inconnues sont retournées. Aucun identifiant de compte, titre, chemin personnel, message ou secret n'est exporté. Les références de threads absents/ajoutés sont hachées et correspondent aux noms des transcriptions de la migration documentaire. Le rapport est local et privé.
+
+Depuis v0.8.1, le rapport schema 2 indique les noms des fichiers techniques reconnus modifiés, ajoutés ou absents et compare séparément les catalogues SQLite auxiliaires (local_thread_catalog et thread_timeline_ledger si les colonnes existent). Les autres noms de fichiers et les valeurs des réglages ne sont pas exportés. Les différences binaires des bases peuvent provenir de la consolidation SQLite, sans modification fonctionnelle. Les deux ZIP existants suffisent.
 
 Un résultat indisponible n'est pas assimilé à zéro. Une ligne conservée peut être masquée par l'application ; le rapport ne détermine ni le compte actif, ni les permissions, ni l'usage effectif de la mémoire. Une absence dans un instantané ne prouve pas une suppression définitive. Aucun changement de compte automatisé, réassociation native, écriture dans .codex ni retour arrière des bases n'est effectué. Pour revenir à l'ancien compte, utiliser la connexion normale de l'application et garder les archives. Ne pas réinjecter les bases.
 

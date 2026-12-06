@@ -22,6 +22,24 @@ GROUPS = {
     "other_codex_files": lambda n: n.startswith("codex/"),
 }
 CREATOR_FIELDS = ("creator_account_id", "creator_user_id")
+# Report only fixed technical filenames or recognized versioned DB names.
+TECHNICAL_FILE = re.compile(
+    r"codex/(?:\.codex-global-state\.(?:json|sqlite)|session_index\.jsonl|"
+    r"(?:state|memories|thread_history|goals)_\d+\.sqlite|sqlite/codex(?:-dev)?\.db)"
+)
+
+def technical_changes(old, new):
+    result = {"changed": [], "added": [], "missing": [], "unchanged": [],
+              "unlisted_changed": 0}
+    for name in sorted(old.keys() | new.keys()):
+        if not TECHNICAL_FILE.fullmatch(name):
+            if name.startswith("codex/") and name in old and name in new and old[name] != new[name]:
+                result["unlisted_changed"] += 1
+            continue
+        status = ("added" if name not in old else "missing" if name not in new
+                  else "changed" if old[name] != new[name] else "unchanged")
+        result[status].append(name)
+    return result
 
 def compare_inventory(old, new):
     shared = old.keys() & new.keys()
@@ -120,7 +138,7 @@ def compare_accounts(before, after, output):
         raise FileExistsError(output)
     if Path(before).resolve() == Path(after).resolve():
         raise ValueError("Choisir deux sauvegardes distinctes.")
-    report = {"schema": 1, "kind": "codex-account-switch-diagnostic",
+    report = {"schema": 2, "kind": "codex-account-switch-diagnostic",
               "visibility": "not_measured", "active_account": "not_determined",
               "notes": [
                   "Les deux ZIP sont des instantanés locaux fournis par l'utilisateur.",
@@ -128,6 +146,8 @@ def compare_accounts(before, after, output):
                   "Une ligne présente ne prouve pas sa visibilité dans le nouveau compte.",
                   "Les métadonnées de créateur ne désignent pas nécessairement le compte actif.",
                   "Les références de conversations sont des SHA-256 compatibles avec les transcriptions locales.",
+                  "Les différences binaires SQLite peuvent résulter de la consolidation ou de la maintenance ; elles ne prouvent pas un changement d'association.",
+                  "Les catalogues auxiliaires ne sont pas assimilés à la liste visible dans l'interface.",
                   "Aucune base ou identité n'est modifiée ; aucune restauration native."
               ]}
     with zipfile.ZipFile(before) as a, zipfile.ZipFile(after) as b:
@@ -136,6 +156,7 @@ def compare_accounts(before, after, output):
             if not any(n.startswith("codex/") for n in manifest["files"]):
                 raise ValueError("Chaque ZIP doit contenir des données Codex.")
         report["same_manifest"] = am == bm
+        report["technical_files"] = technical_changes(am["files"], bm["files"])
         report["files"] = {}
         for group, match in GROUPS.items():
             def select(m):
@@ -150,6 +171,12 @@ def compare_accounts(before, after, output):
                 (("stage1_outputs", "thread_id", False, False),))
             report["history"] = compare_databases(a, b, am, bm, r"codex/thread_history_\d+\.sqlite", tmp,
                 (("thread_items", "thread_id", False, False), ("thread_turns", "thread_id", False, False)))
+            report["catalogs"] = {}
+            for name in ("codex.db", "codex-dev.db"):
+                report["catalogs"][name] = compare_databases(a, b, am, bm,
+                    re.escape("codex/sqlite/" + name), tmp,
+                    (("local_thread_catalog", "thread_id", False, False),
+                     ("thread_timeline_ledger", "thread_id", False, False)))
     data = json_bytes(report)
     with output.open("xb") as dst:
         try:

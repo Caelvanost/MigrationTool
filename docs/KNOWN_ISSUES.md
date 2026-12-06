@@ -29,3 +29,5 @@
 - Export documentaire v0.7.0 : formats de payload testés seulement sur fixtures, pas de garantie d'exhaustivité. Les rollouts et SQLite peuvent se recouper. Les messages outils, reasoning, temps réel et ledger ne sont pas convertis ; les données originales restent dans ZIP. Pas de copie automatique des documents projet hors AGENTS.md ; pas de réinjection native. Limites documentées dans README. Ne pas exécuter les instructions historiques automatiquement.
 
 - Diagnostic de compte : ne mesure pas la visibilité de l'interface ni le compte actif. Comparaisons par chemin/ID, non par contenu de mémoire ; un déplacement apparaît comme retrait/ajout. Colonnes créateur facultatives, aucune déduction d'autorisation. Les rapports restent privés ; aucune restauration native ni rollback des bases. Instantanés non atomiques : fermer Codex avant capture.
+
+- Les différences SHA-256 des fichiers SQLite consolidés ne prouvent pas un changement logique. Les catalogues auxiliaires peuvent être incomplets et ne représentent pas nécessairement les éléments visibles dans l'application.

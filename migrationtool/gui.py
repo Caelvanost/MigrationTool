@@ -198,6 +198,8 @@ class App:
             for group, label in (("sessions", "Fichiers de sessions"), ("archived_sessions", "Sessions archivées")):
                 row = report["files"][group]
                 lines.append(f"{label} : {row['before']} → {row['after']} ; chemins absents : {row['missing']}")
+            changed = report["technical_files"]["changed"]
+            lines.append("Fichiers techniques modifiés : " + (", ".join(changed) or "aucun reconnu"))
             lines.append("Visibilité réelle dans l'application : à vérifier manuellement.")
             self.status.set("Comparaison de compte enregistrée.")
             messagebox.showinfo("Diagnostic de compte", "\n".join(lines))

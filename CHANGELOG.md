@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+- Diagnostic détaillé des différences de fichiers techniques reconnus et des catalogues auxiliaires.
+- Rapport schema 2 ; aucune lecture des valeurs de réglages ni modification des sources.
+- Test synthétique de confidentialité et de comparaison des catalogues.
+
 ## 0.8.0
 - Onglet Changement de compte : capture avant/après, comparaison et accès à la récupération documentaire.
 - Diagnostic des fichiers, catalogues, associations explicites et présence des lignes mémoire/historique ; aucune modification des identités.

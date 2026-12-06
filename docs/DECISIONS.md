@@ -32,3 +32,5 @@
 - ADR-021 : export documentaire explicite à partir du ZIP vérifié ; liste blanche de colonnes, relations projet/thread explicites, aucune valeur d'authentification ou export de réglages. Ne pas fusionner rollouts et projection SQLite ni inventer de résumé ; préserver les originaux. Décompression Zstandard facultative et bornée.
 
 - ADR-022 : prioriser le changement de compte sur une installation existante. Comparaison non destructive de deux instantanés, aucune réassociation ni modification de permissions. Comparer les champs créateur uniquement par égalité SQL et agrégats, sans lire les valeurs dans Python. La visibilité et le compte actif restent indéterminés.
+
+- ADR-023 : le retour réel montre que les fichiers et catalogues peuvent persister alors que l'interface ne les affiche plus. Affiner le diagnostic par noms techniques autorisés et catalogues auxiliaires ; ne jamais déduire une autorisation d'accès à partir de la présence locale.

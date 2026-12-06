@@ -77,6 +77,36 @@ class AccountMigrationTests(unittest.TestCase):
         r = compare_accounts(a,b,self.root/"report.json")
         self.assertEqual(r["state"]["threads"]["creator_metadata"]["creator_account_id"]["status"],"unavailable")
 
+    def test_technical_files_and_auxiliary_catalogs(self):
+        def capture(label, ids, config):
+            root = self.root / label
+            (root / "sqlite").mkdir(parents=True)
+            (root / ".codex-global-state.json").write_text(config, encoding="utf-8")
+            (root / "session_index.jsonl").write_text("same", encoding="utf-8")
+            (root / "skills").mkdir()
+            (root / "skills" / "private-name.md").write_text(config, encoding="utf-8")
+            with closing(sqlite3.connect(root / "sqlite" / "codex.db")) as db:
+                db.execute("CREATE TABLE local_thread_catalog(thread_id TEXT, title TEXT)")
+                db.executemany("INSERT INTO local_thread_catalog VALUES (?,?)",
+                               [(tid, "private title") for tid in ids])
+                db.commit()
+            archive = self.root / (label + ".zip")
+            create_backup(archive, [], codex=root)
+            return archive
+        a = capture("a", ["private-thread", "retained"], "private-before")
+        b = capture("b", ["retained", "new"], "private-after")
+        out = self.root / "report.json"
+        report = compare_accounts(a, b, out)
+        self.assertIn("codex/.codex-global-state.json", report["technical_files"]["changed"])
+        self.assertIn("codex/session_index.jsonl", report["technical_files"]["unchanged"])
+        self.assertEqual(report["technical_files"]["unlisted_changed"], 1)
+        catalog = report["catalogs"]["codex.db"]["local_thread_catalog"]
+        self.assertEqual((catalog["before"], catalog["after"], catalog["retained"]), (2, 2, 1))
+        self.assertEqual(report["catalogs"]["codex-dev.db"]["local_thread_catalog"]["status"], "unavailable")
+        self.assertEqual(report["catalogs"]["codex.db"]["thread_timeline_ledger"]["status"], "unavailable")
+        for value in ("private-before", "private-after", "private-thread", "private title", "private-name"):
+            self.assertNotIn(value, out.read_text(encoding="utf-8"))
+
     def test_same_file_and_live_directory_refused(self):
         a = self.capture("a", [], {"a.jsonl":"a"})
         b = self.capture("b", [], {"a.jsonl":"b"})

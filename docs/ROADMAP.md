@@ -16,3 +16,5 @@
 - v0.7.0 : première préparation documentaire depuis les schémas confirmés. Priorité : recette réelle avec rapport de couverture expurgé, ajustement des formats item_json/rollout si nécessaire. Catalogue des archives et historique multi-versions restent à développer.
 
 - v0.8.0 : diagnostic de changement de compte sur même installation (priorité utilisateur), réutilisation ZIP avant et capture après. Recette réelle avant toute autre évolution. Réassociation native non prévue sans méthode officiellement compatible ; catalogue multi-versions encore à développer.
+
+- v0.8.1 : diagnostic technique plus précis à partir des deux ZIP existants. Privilégier les méthodes officielles de migration et la passation documentaire ; aucune réassociation des identités prévue.

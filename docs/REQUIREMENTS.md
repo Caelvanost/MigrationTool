@@ -21,3 +21,5 @@ R27 Compter les fichiers de sessions JSONL et JSONL.ZST. R28 Produire un diagnos
 R29 Produire un dossier documentaire à partir d'un ZIP Codex vérifié, avec projets, threads, mémoire, objectifs et transcriptions reconnues ; signaler formats non rendus, conserver les sources et refuser l'écrasement. R30 Lire JSONL.ZST en flux borné ; conserver les sources d'historique séparées.
 
 R31 Guider la capture avant/après changement manuel de compte. R32 Comparer présence, empreintes et associations explicites, distinguer données indisponibles et absence. R33 Produire un rapport privé sans valeurs d'identité de compte ni contenu, sans modifier Codex.
+
+R34 Identifier les différences des fichiers techniques reconnus et comparer les catalogues auxiliaires sans exposer de valeurs de réglages ou de noms de fichiers privés.

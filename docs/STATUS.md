@@ -1,3 +1,3 @@
 # État
 
-v0.8.0 : mode changement de compte, sauvegardes avant/après, rapport de comparaison fichiers et SQLite, récupération documentaire existante. Aucun changement de compte automatique, réassociation ou rollback natif. CI et build v0.7.0 réussis ; nouveaux tests v0.8.0 à vérifier. Recette réelle du changement de compte et de l'export documentaire encore nécessaire. Conserver les sources.
+v0.8.1 : affinage du rapport de changement de compte (schema 2), noms techniques autorisés et comparaison de catalogues auxiliaires. Les tests et le build push v0.8.0 ont réussi. Retour réel : données locales conservées mais projets et chats invisibles sur le nouveau compte ; cause précise non établie. Nouveau test synthétique à confirmer en CI. Pas de modification des bases ni transfert natif. Conserver les sources.

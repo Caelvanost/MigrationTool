@@ -21,3 +21,5 @@ Un test Windows a confirmé que les rollouts locaux peuvent porter l'extension .
 Le rapport structurel a confirmé les colonnes stage1_outputs.raw_memory/rollout_summary, projects.id/name, threads.id/project_id, thread_items.item_json/rollout_ordinal, thread_goals.objective/status. Les adaptateurs utilisent ces structures génériques ; aucune valeur réelle, identifiant de compte ou chemin utilisateur dans le dépôt. Le format interne des payloads doit encore être validé.
 
 L'utilisateur privilégie le changement de compte sur le même PC et la même installation. Le mode v0.8.0 compare les instantanés avant/après plutôt que de déplacer les fichiers ou modifier les identités. Le partage de projet n'est pas adapté à son interface locale. Les droits et la visibilité restent à vérifier dans l'application.
+
+La recette de changement de compte a montré que les fichiers de sessions et de projets peuvent rester intacts sans être affichés dans le nouveau compte. Les champs créateur n'ont pas fourni de comparaison exploitable. Aucune valeur réelle ni identifiant utilisateur enregistré dans le dépôt.

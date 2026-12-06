@@ -21,3 +21,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  v0.7.0 : codex_portable.py sélectionne les colonnes connues de snapshots SQLite sur copies privées, rend les messages visibles reconnus, lit les rollouts avec zstandard facultatif et produit un dossier privé indépendant. PROJECTS/THREADS/CATALOG, index mémoire, transcriptions séparées, instructions et rapport. Pas de fusion des catalogues ou de réinjection.
 
  v0.8.0 : account_migration.py compare deux ZIP vérifiés, copies SQLite privées attachées en lecture seule, ensembles d'IDs explicites, agrégats SQL des métadonnées de créateur lorsque les colonnes existent. Aucun identifiant de compte ne sort de SQL. Rapport JSON de compteurs et références de threads SHA-256 ; GUI dédiée et CLI account-compare.
+
+ v0.8.1 : diagnostic schema 2, liste blanche de noms techniques, comparaison de local_thread_catalog/thread_timeline_ledger par thread_id sur copies SQLite. Aucun contenu de réglage inspecté.
