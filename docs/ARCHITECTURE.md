@@ -23,3 +23,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  v0.8.0 : account_migration.py compare deux ZIP vérifiés, copies SQLite privées attachées en lecture seule, ensembles d'IDs explicites, agrégats SQL des métadonnées de créateur lorsque les colonnes existent. Aucun identifiant de compte ne sort de SQL. Rapport JSON de compteurs et références de threads SHA-256 ; GUI dédiée et CLI account-compare.
 
  v0.8.1 : diagnostic schema 2, liste blanche de noms techniques, comparaison de local_thread_catalog/thread_timeline_ledger par thread_id sur copies SQLite. Aucun contenu de réglage inspecté.
+
+ v0.9.0 : project_library.py indexe les entrées ChatGPT du ZIP et les documents Codex générés par codex_portable.py en cache temporaire ; library_gui.py présente projets et entrées, recherche via worker et aperçu borné. Les catalogues restent distincts. Export d'un fichier vérifié, ouverture manuelle d'un dossier local.

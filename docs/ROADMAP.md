@@ -18,3 +18,5 @@
 - v0.8.0 : diagnostic de changement de compte sur même installation (priorité utilisateur), réutilisation ZIP avant et capture après. Recette réelle avant toute autre évolution. Réassociation native non prévue sans méthode officiellement compatible ; catalogue multi-versions encore à développer.
 
 - v0.8.1 : diagnostic technique plus précis à partir des deux ZIP existants. Privilégier les méthodes officielles de migration et la passation documentaire ; aucune réassociation des identités prévue.
+
+- v0.9.0 : bibliothèque locale. v0.9.1 : contexte de reprise explicite par projet ; v0.9.2 : préparation sélective de migration ; v1.0 : stabilisation et distribution.

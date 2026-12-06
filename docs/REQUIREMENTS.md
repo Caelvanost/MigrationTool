@@ -23,3 +23,5 @@ R29 Produire un dossier documentaire à partir d'un ZIP Codex vérifié, avec pr
 R31 Guider la capture avant/après changement manuel de compte. R32 Comparer présence, empreintes et associations explicites, distinguer données indisponibles et absence. R33 Produire un rapport privé sans valeurs d'identité de compte ni contenu, sans modifier Codex.
 
 R34 Identifier les différences des fichiers techniques reconnus et comparer les catalogues auxiliaires sans exposer de valeurs de réglages ou de noms de fichiers privés.
+
+R35 Consulter les projets et documents d'un ZIP vérifié sans modifier les sources. R36 Rechercher titres et aperçus, distinguer catalogues et transcriptions, exporter un fichier sans écrasement. R37 Supprimer le cache documentaire à la fermeture normale ; signaler les limites et confidentialité.

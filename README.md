@@ -1,4 +1,4 @@
-# MigrationTool v0.8.1
+# MigrationTool v0.9.0
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -27,7 +27,7 @@ Aucune dépendance pip pour les ZIP non chiffrés. Pour le chiffrement : python 
 
 ## Interface
 
-Cinq onglets : Conversations, Sauvegardes, Changement de compte, Sécurité et Historique. Les tâches en cours affichent une barre d'activité indéterminée (pas un pourcentage). Le compteur distingue la sélection des résultats visibles. Le journal est facultatif, désactivé à chaque lancement, limité à 500 opérations GUI. Il contient seulement l'heure UTC, le type d'opération et le résultat ; ni chemins, ni noms de projets, ni contenu, ni mots de passe. Il est stocké dans %LOCALAPPDATA%/MigrationTool/history.sqlite3 sous Windows et peut être vidé depuis l'onglet Historique. Il ne recense pas les fichiers d'archive ni les opérations CLI.
+Six onglets : Conversations, Sauvegardes, Changement de compte, Bibliothèque, Sécurité et Historique. Les tâches en cours affichent une barre d'activité indéterminée (pas un pourcentage). Le compteur distingue la sélection des résultats visibles. Le journal est facultatif, désactivé à chaque lancement, limité à 500 opérations GUI. Il contient seulement l'heure UTC, le type d'opération et le résultat ; ni chemins, ni noms de projets, ni contenu, ni mots de passe. Il est stocké dans %LOCALAPPDATA%/MigrationTool/history.sqlite3 sous Windows et peut être vidé depuis l'onglet Historique. Il ne recense pas les fichiers d'archive ni les opérations CLI.
 
 ## Données locales Codex récentes
 
@@ -65,6 +65,12 @@ Depuis v0.8.1, le rapport schema 2 indique les noms des fichiers techniques reco
 Un résultat indisponible n'est pas assimilé à zéro. Une ligne conservée peut être masquée par l'application ; le rapport ne détermine ni le compte actif, ni les permissions, ni l'usage effectif de la mémoire. Une absence dans un instantané ne prouve pas une suppression définitive. Aucun changement de compte automatisé, réassociation native, écriture dans .codex ni retour arrière des bases n'est effectué. Pour revenir à l'ancien compte, utiliser la connexion normale de l'application et garder les archives. Ne pas réinjecter les bases.
 
     py -3 -m migrationtool account-compare avant.zip apres.zip account_comparison.json
+
+## Bibliothèque locale
+
+Dans l'onglet Bibliothèque, ouvrir un ZIP MigrationTool existant. Les projets ChatGPT déjà exportés et les projets Codex détectés sont affichés séparément. Consulter les transcriptions, mémoires, instructions, références de catalogue et fichiers de projet. Les sessions JSONL/ZST sont associées aux conversations uniquement par identifiant explicite de session. Les catalogues auxiliaires restent des références distinctes, potentiellement en doublon, sans promesse de contenu. Recherche insensible aux accents et à la casse ; option de recherche dans les aperçus (2 Mio maximum, les gros fichiers ZIP ne sont pas lus). Exporter un fichier sélectionné vers une nouvelle destination, ou choisir manuellement un dossier local à ouvrir dans l'Explorateur Windows. Aucune exécution de fichiers archivés.
+
+La bibliothèque vérifie le ZIP et prépare temporairement les documents Codex à côté de celui-ci. Le dossier temporaire en clair est supprimé à la fermeture normale ou en cas d'échec d'import ; une interruption brutale peut le laisser sur disque. Utiliser un emplacement privé disposant de suffisamment d'espace et ne pas ouvrir les archives directement depuis .codex. Aucun index permanent ni transfert réseau des données. Le bouton Fermer la bibliothèque libère le cache. Les archives restent intactes. L'interface ne reconstitue pas l'historique natif du nouveau compte.
 
 ## Ligne de commande
 

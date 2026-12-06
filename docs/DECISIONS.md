@@ -34,3 +34,5 @@
 - ADR-022 : prioriser le changement de compte sur une installation existante. Comparaison non destructive de deux instantanés, aucune réassociation ni modification de permissions. Comparer les champs créateur uniquement par égalité SQL et agrégats, sans lire les valeurs dans Python. La visibilité et le compte actif restent indéterminés.
 
 - ADR-023 : le retour réel montre que les fichiers et catalogues peuvent persister alors que l'interface ne les affiche plus. Affiner le diagnostic par noms techniques autorisés et catalogues auxiliaires ; ne jamais déduire une autorisation d'accès à partir de la présence locale.
+
+- ADR-024 : bibliothèque indépendante du compte à partir des ZIP, cache temporaire privé et non persistant, associations de sessions par ID explicite uniquement. Catalogues distincts des historiques. Ne jamais lancer automatiquement un fichier archivé ou suivre un chemin de travail archivé.

@@ -31,3 +31,5 @@
 - Diagnostic de compte : ne mesure pas la visibilité de l'interface ni le compte actif. Comparaisons par chemin/ID, non par contenu de mémoire ; un déplacement apparaît comme retrait/ajout. Colonnes créateur facultatives, aucune déduction d'autorisation. Les rapports restent privés ; aucune restauration native ni rollback des bases. Instantanés non atomiques : fermer Codex avant capture.
 
 - Les différences SHA-256 des fichiers SQLite consolidés ne prouvent pas un changement logique. Les catalogues auxiliaires peuvent être incomplets et ne représentent pas nécessairement les éléments visibles dans l'application.
+
+- Bibliothèque v0.9.0 : historique partiel, entrées auxiliaires en doublon possibles, recherche limitée aux aperçus 2 Mio (pas de recherche dans gros fichiers ZIP ni binaires). Cache temporaire en clair adjacent au ZIP, susceptible de subsister après arrêt brutal. Pas de gestion multi-archives simultanée, ni de réinjection native. Ouverture manuelle du dossier Windows uniquement.

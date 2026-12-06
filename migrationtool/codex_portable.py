@@ -304,7 +304,10 @@ def prepare_migration(archive, destination):
                 if ident(tid):
                     thread(tid)["rollout_messages"] += len(messages)
                 if messages:
-                    put("rollouts/" + key(name) + ".md", "# Session Codex\n\nSource : rollout ; à comparer à l'historique SQLite.\n" + transcript(messages))
+                    rel = "rollouts/" + key(name) + ".md"
+                    put(rel, "# Session Codex\n\nSource : rollout ; à comparer à l'historique SQLite.\n" + transcript(messages))
+                    if ident(tid):
+                        thread(tid).setdefault("rollout_paths", []).append(rel)
                     counts["rollout_transcripts"] += 1
                     counts["rollout_messages"] += len(messages)
             # Copy existing AGENTS.md as a document; never interpret or execute it.

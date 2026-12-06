@@ -23,3 +23,5 @@ Le rapport structurel a confirmé les colonnes stage1_outputs.raw_memory/rollout
 L'utilisateur privilégie le changement de compte sur le même PC et la même installation. Le mode v0.8.0 compare les instantanés avant/après plutôt que de déplacer les fichiers ou modifier les identités. Le partage de projet n'est pas adapté à son interface locale. Les droits et la visibilité restent à vérifier dans l'application.
 
 La recette de changement de compte a montré que les fichiers de sessions et de projets peuvent rester intacts sans être affichés dans le nouveau compte. Les champs créateur n'ont pas fourni de comparaison exploitable. Aucune valeur réelle ni identifiant utilisateur enregistré dans le dépôt.
+
+Le retour au compte d'origine a restauré la visibilité de l'organisation sans changement des fichiers de sessions. La bibliothèque indépendante est prioritaire. launch.bat est fourni par l'utilisateur dans la branche et conservé sans modification.

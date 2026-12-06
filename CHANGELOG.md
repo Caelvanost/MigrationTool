@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+- Bibliothèque locale de projets à partir des ZIP vérifiés : ChatGPT et Codex, recherche, aperçu et export de fichiers.
+- Association explicite des rollouts rendus ; catalogues auxiliaires distincts des conversations lisibles.
+- Cache documentaire temporaire supprimé à la fermeture normale ; tests synthétiques.
+
 ## 0.8.1
 - Diagnostic détaillé des différences de fichiers techniques reconnus et des catalogues auxiliaires.
 - Rapport schema 2 ; aucune lecture des valeurs de réglages ni modification des sources.

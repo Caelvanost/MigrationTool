@@ -1,3 +1,3 @@
 # État
 
-v0.8.1 : affinage du rapport de changement de compte (schema 2), noms techniques autorisés et comparaison de catalogues auxiliaires. Les tests et le build push v0.8.0 ont réussi. Retour réel : données locales conservées mais projets et chats invisibles sur le nouveau compte ; cause précise non établie. Nouveau test synthétique à confirmer en CI. Pas de modification des bases ni transfert natif. Conserver les sources.
+v0.9.0 : bibliothèque de projets indépendante du compte, ZIP vérifié, aperçu/recherche, export de fichiers, ouverture manuelle des dossiers. Cache temporaire en clair, sources conservées. CI du dernier commit contenant launch.bat réussie ; nouveaux tests et build à vérifier. Recette réelle : ancien compte réaffiche projets et conversations, nouveau compte ne les affiche pas. Aucun transfert natif. Assistant de reprise v0.9.1 à développer.

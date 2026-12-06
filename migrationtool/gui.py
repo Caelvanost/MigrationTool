@@ -14,6 +14,7 @@ from .codex_backup import expand_path
 from .codex_schema import diagnose_backup
 from .codex_portable import prepare_migration
 from .account_migration import compare_accounts
+from .library_gui import LibraryPane
 from . import __version__
 
 class App:
@@ -43,12 +44,13 @@ class App:
         frame.pack(fill="both", expand=True)
         notebook = ttk.Notebook(frame)
         notebook.pack(fill="both", expand=True)
-        chats_tab, backup_tab, account_tab, security_tab, history_tab = [ttk.Frame(notebook, padding=10) for _ in range(5)]
-        for tab, label in ((chats_tab, "Conversations"), (backup_tab, "Sauvegardes"), (account_tab, "Changement de compte"), (security_tab, "Sécurité"), (history_tab, "Historique")):
+        chats_tab, backup_tab, account_tab, library_tab, security_tab, history_tab = [ttk.Frame(notebook, padding=10) for _ in range(6)]
+        for tab, label in ((chats_tab, "Conversations"), (backup_tab, "Sauvegardes"), (account_tab, "Changement de compte"), (library_tab, "Bibliothèque"), (security_tab, "Sécurité"), (history_tab, "Historique")):
             notebook.add(tab, text=label)
         toolbar = ttk.Frame(chats_tab)
         toolbar.pack(fill="x")
         self.buttons = []
+        self.library_pane = LibraryPane(library_tab, self)
         for label, fn in (("Importer ZIP / JSON", self.load), ("Classer la sélection", self.assign),
                           ("Tout sélectionner", lambda: self.tree.selection_set(self.tree.get_children())),
                           ("Lire le chat", self.preview), ("Exporter sélection", self.save)):
@@ -278,6 +280,7 @@ class App:
         if self.busy:
             messagebox.showwarning("Traitement", "Attendre la fin du traitement avant de fermer.")
             return
+        self.library_pane.close()
         self.root.destroy()
 
     def schedule_search(self):
