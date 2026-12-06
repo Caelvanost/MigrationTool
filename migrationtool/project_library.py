@@ -40,6 +40,7 @@ class ProjectLibrary:
         self.entries = []
         self.projects = {}
         self.roots = {}
+        self.goals = {}
         self.warnings = []
         try:
             with zipfile.ZipFile(self.archive) as z:
@@ -129,6 +130,15 @@ class ProjectLibrary:
             if not thread.get("history_path") and not thread.get("rollout_paths"):
                 self.entries.append(Entry(group, "Catalogue", title, "Base d'état",
                                           note="Aucune transcription reconnue pour cette entrée."))
+            for goal in thread.get("goals", []):
+                if isinstance(goal, dict):
+                    self.goals.setdefault(group, []).append({
+                        "conversation": title,
+                        "objective": goal.get("objective"),
+                        "status": goal.get("status"),
+                        "created_at_ms": goal.get("created_at_ms"),
+                        "updated_at_ms": goal.get("updated_at_ms"),
+                    })
             if thread.get("memory_path"):
                 self.entries.append(Entry(group, "Mémoire", title, "SQLite", thread["memory_path"], True))
         # Never conflate independent catalogs with recovered conversations.

@@ -25,3 +25,5 @@ L'utilisateur privilégie le changement de compte sur le même PC et la même in
 La recette de changement de compte a montré que les fichiers de sessions et de projets peuvent rester intacts sans être affichés dans le nouveau compte. Les champs créateur n'ont pas fourni de comparaison exploitable. Aucune valeur réelle ni identifiant utilisateur enregistré dans le dépôt.
 
 Le retour au compte d'origine a restauré la visibilité de l'organisation sans changement des fichiers de sessions. La bibliothèque indépendante est prioritaire. launch.bat est fourni par l'utilisateur dans la branche et conservé sans modification.
+
+L'assistant de reprise v0.9.1 fournit un dossier documentaire par projet et un prompt à coller manuellement dans une nouvelle conversation. Pas de synthèse automatique ni transfert natif ; le nouvel assistant doit vérifier les sources et l'état du dépôt.

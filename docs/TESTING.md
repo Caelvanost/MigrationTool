@@ -25,3 +25,5 @@ Les workflows Tests et Windows build de d558b25 (v0.7.0) ont réussi. v0.8.0 : q
 Tests et build push de 4a48399 (v0.8.0) réussis. v0.8.1 : test synthétique des noms techniques, changements non listés, catalogues et absence de valeurs privées dans le rapport. CI à vérifier.
 
 Dernier commit bf27480 (launch.bat) : Tests et Windows build push réussis. v0.9.0 : trois tests synthétiques (projets Codex, recherche accentuée dans rollout, export et nettoyage, ChatGPT, catalogue sans transcription). CI à vérifier. Recette GUI Windows requise.
+
+Tests et Windows build push de 8d3568b (v0.9.0) réussis. v0.9.1 : trois tests synthétiques sur périmètre projet/catégorie, empreintes, non-écrasement et refus .codex, objectifs historiques, instructions et exclusion binaires, nettoyage après échec. CI à vérifier ; recette Windows nécessaire.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+- Assistant de reprise par projet : catégories de sources sélectionnables, copie intégrale, index SHA-256, objectifs historiques et contexte.
+- Prompt de reprise et copie explicite dans le presse-papiers ; CLI library-projects et handover.
+- Aucun résumé inventé, aucun import natif ; trois tests synthétiques.
+
 ## 0.9.0
 - Bibliothèque locale de projets à partir des ZIP vérifiés : ChatGPT et Codex, recherche, aperçu et export de fichiers.
 - Association explicite des rollouts rendus ; catalogues auxiliaires distincts des conversations lisibles.

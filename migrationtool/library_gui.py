@@ -1,14 +1,17 @@
 """Tk project browser integrated with the app worker."""
 import os
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from .project_library import ProjectLibrary
+from .handover import create_handover, build_prompt
+from .core import safe_path, safe_name
 
 class LibraryPane:
     def __init__(self, parent, app):
         self.app, self.library = app, None
         self.groups = []
+        self.last_handover = None
         self.query = tk.StringVar()
         self.full = tk.BooleanVar()
         toolbar = ttk.Frame(parent)
@@ -25,6 +28,16 @@ class LibraryPane:
         b = ttk.Button(row, text="Rechercher", command=self.refresh)
         b.pack(side="left")
         app.buttons.append(b)
+        handover_row = ttk.Frame(parent)
+        handover_row.pack(fill="x", pady=4)
+        self.handover_choices = {name: tk.BooleanVar(value=True) for name in ("Conversation", "Mémoire", "Document")}
+        for name, value in self.handover_choices.items():
+            ttk.Checkbutton(handover_row, text=name, variable=value).pack(side="left", padx=3)
+        for label, fn in (("Générer le dossier de reprise", self.handover),
+                          ("Copier le prompt de reprise", self.copy_prompt)):
+            b = ttk.Button(handover_row, text=label, command=fn)
+            b.pack(side="left", padx=3)
+            app.buttons.append(b)
         self.info = tk.StringVar(value="Choisir un ZIP privé. Les données restent locales.")
         ttk.Label(parent, textvariable=self.info, wraplength=950).pack(anchor="w", pady=3)
         pane = ttk.Panedwindow(parent, orient="horizontal")
@@ -71,6 +84,7 @@ class LibraryPane:
             self.library.close()
             self.library = None
         self.groups = []
+        self.last_handover = None
         self.project_list.delete(0, "end")
         self.tree.delete(*self.tree.get_children())
         self.set_text("")
@@ -140,6 +154,53 @@ class LibraryPane:
             lib = self.library
             self.app.work(lambda: lib.export(entry, output),
                           lambda _: self.app.status.set("Fichier exporté."), "library-export")
+
+    def handover(self):
+        if self.app.busy or not self.library:
+            return
+        group = self.group()
+        lib = self.library
+        if group is None or group == "none":
+            messagebox.showwarning("Reprise", "Sélectionner un seul projet dans la liste de gauche.")
+            return
+        categories = [name for name, value in self.handover_choices.items() if value.get()]
+        if not categories:
+            messagebox.showwarning("Reprise", "Choisir au moins une catégorie de sources.")
+            return
+        parent = filedialog.askdirectory(title="Dossier parent privé, hors du dépôt et de Codex")
+        if not parent:
+            return
+        name = simpledialog.askstring("Dossier de reprise", "Nom du nouveau dossier :",
+                                      initialvalue=safe_name(lib.projects[group]) + "-reprise")
+        if not name:
+            return
+        try:
+            if len(safe_path(name).parts) != 1:
+                raise ValueError("Choisir un nom de dossier simple.")
+        except ValueError as exc:
+            messagebox.showerror("Reprise", str(exc))
+            return
+        destination = Path(parent) / name
+        if not messagebox.askyesno("Reprise privée", "Exporter les sources du projet sélectionné en clair, avec les objectifs historiques ? Les fichiers de projet binaires et les autres projets restent exclus. Relire le dossier avant tout partage."):
+            return
+        def done(report):
+            self.last_handover = destination.resolve()
+            self.app.status.set("Dossier de reprise créé.")
+            self.set_text(build_prompt(self.last_handover))
+            messagebox.showinfo("Reprise", f"Dossier créé :\n{destination}\n\n"
+                f"Sources : {len(report['sources'])}\nObjectifs historiques : {report['goal_count']}\n"
+                "Lire CONTEXT.md et INDEX.json, puis copier le prompt de reprise.")
+        self.app.work(lambda: create_handover(lib, group, destination, categories), done, "library-handover")
+
+    def copy_prompt(self):
+        if self.app.busy:
+            return
+        if not self.last_handover:
+            messagebox.showinfo("Reprise", "Générer d'abord un dossier de reprise.")
+            return
+        self.app.root.clipboard_clear()
+        self.app.root.clipboard_append(build_prompt(self.last_handover))
+        self.app.status.set("Prompt de reprise copié. Relire avant envoi.")
 
     def open_folder(self):
         if self.app.busy or not self.library:

@@ -63,6 +63,12 @@ def main():
     account.add_argument("before")
     account.add_argument("after")
     account.add_argument("output")
+    projects = subs.add_parser("library-projects")
+    projects.add_argument("archive")
+    handover = subs.add_parser("handover")
+    handover.add_argument("archive")
+    handover.add_argument("project", help="Identifiant exact retourné par library-projects")
+    handover.add_argument("destination")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -141,6 +147,18 @@ def main():
         elif args.action == "account-compare":
             report = compare_accounts(args.before, args.after, args.output)
             print(json.dumps(report, ensure_ascii=False, indent=2))
+        elif args.action in ("library-projects", "handover"):
+            from .project_library import ProjectLibrary
+            from .handover import create_handover
+            lib = ProjectLibrary(args.archive)
+            try:
+                if args.action == "library-projects":
+                    print(json.dumps(lib.projects, ensure_ascii=False, indent=2))
+                else:
+                    report = create_handover(lib, args.project, args.destination)
+                    print(json.dumps({"sources": len(report["sources"]), "goals": report["goal_count"]}, ensure_ascii=False))
+            finally:
+                lib.close()
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")
         else:

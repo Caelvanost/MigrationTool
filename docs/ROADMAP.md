@@ -20,3 +20,5 @@
 - v0.8.1 : diagnostic technique plus précis à partir des deux ZIP existants. Privilégier les méthodes officielles de migration et la passation documentaire ; aucune réassociation des identités prévue.
 
 - v0.9.0 : bibliothèque locale. v0.9.1 : contexte de reprise explicite par projet ; v0.9.2 : préparation sélective de migration ; v1.0 : stabilisation et distribution.
+
+- v0.9.1 : assistant de reprise documentaire par projet. v0.9.2 : sélection de projets et fichiers de migration ; v1.0 : stabilisation.

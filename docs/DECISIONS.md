@@ -36,3 +36,5 @@
 - ADR-023 : le retour réel montre que les fichiers et catalogues peuvent persister alors que l'interface ne les affiche plus. Affiner le diagnostic par noms techniques autorisés et catalogues auxiliaires ; ne jamais déduire une autorisation d'accès à partir de la présence locale.
 
 - ADR-024 : bibliothèque indépendante du compte à partir des ZIP, cache temporaire privé et non persistant, associations de sessions par ID explicite uniquement. Catalogues distincts des historiques. Ne jamais lancer automatiquement un fichier archivé ou suivre un chemin de travail archivé.
+
+- ADR-025 : passation déterministe par projet, catégories explicites, sources intégrales et empreintes ; objectifs historiques non assimilés à des tâches actuelles. Pas de synthèse IA automatique, pas de fichier AGENTS.md actif dans le dossier de reprise. Prompt demandant audit en lecture seule et validation des actions. Aucun import natif.

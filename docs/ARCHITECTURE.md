@@ -25,3 +25,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  v0.8.1 : diagnostic schema 2, liste blanche de noms techniques, comparaison de local_thread_catalog/thread_timeline_ledger par thread_id sur copies SQLite. Aucun contenu de réglage inspecté.
 
  v0.9.0 : project_library.py indexe les entrées ChatGPT du ZIP et les documents Codex générés par codex_portable.py en cache temporaire ; library_gui.py présente projets et entrées, recherche via worker et aperçu borné. Les catalogues restent distincts. Export d'un fichier vérifié, ouverture manuelle d'un dossier local.
+
+ v0.9.1 : handover.py assemble les sources d'un projet via ProjectLibrary.export, génère CONTEXT.md, INDEX.json, GOALS.json et PROMPT.md ; export exclusif, empreintes et nettoyage sur échec. La bibliothèque expose les objectifs historiques par projet. GUI et CLI.

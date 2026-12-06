@@ -25,3 +25,5 @@ R31 Guider la capture avant/après changement manuel de compte. R32 Comparer pr�
 R34 Identifier les différences des fichiers techniques reconnus et comparer les catalogues auxiliaires sans exposer de valeurs de réglages ou de noms de fichiers privés.
 
 R35 Consulter les projets et documents d'un ZIP vérifié sans modifier les sources. R36 Rechercher titres et aperçus, distinguer catalogues et transcriptions, exporter un fichier sans écrasement. R37 Supprimer le cache documentaire à la fermeture normale ; signaler les limites et confidentialité.
+
+R38 Générer un dossier de reprise limité à un projet et aux catégories choisies, avec provenance, empreintes, objectifs et omissions. R39 Fournir un prompt de reprise et copier explicitement celui-ci, sans exécuter de commandes ni modifier le dépôt. R40 Refuser l'écrasement et nettoyer une création échouée.

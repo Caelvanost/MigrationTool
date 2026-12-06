@@ -1,4 +1,4 @@
-# MigrationTool v0.9.0
+# MigrationTool v0.9.1
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -71,6 +71,15 @@ Un résultat indisponible n'est pas assimilé à zéro. Une ligne conservée peu
 Dans l'onglet Bibliothèque, ouvrir un ZIP MigrationTool existant. Les projets ChatGPT déjà exportés et les projets Codex détectés sont affichés séparément. Consulter les transcriptions, mémoires, instructions, références de catalogue et fichiers de projet. Les sessions JSONL/ZST sont associées aux conversations uniquement par identifiant explicite de session. Les catalogues auxiliaires restent des références distinctes, potentiellement en doublon, sans promesse de contenu. Recherche insensible aux accents et à la casse ; option de recherche dans les aperçus (2 Mio maximum, les gros fichiers ZIP ne sont pas lus). Exporter un fichier sélectionné vers une nouvelle destination, ou choisir manuellement un dossier local à ouvrir dans l'Explorateur Windows. Aucune exécution de fichiers archivés.
 
 La bibliothèque vérifie le ZIP et prépare temporairement les documents Codex à côté de celui-ci. Le dossier temporaire en clair est supprimé à la fermeture normale ou en cas d'échec d'import ; une interruption brutale peut le laisser sur disque. Utiliser un emplacement privé disposant de suffisamment d'espace et ne pas ouvrir les archives directement depuis .codex. Aucun index permanent ni transfert réseau des données. Le bouton Fermer la bibliothèque libère le cache. Les archives restent intactes. L'interface ne reconstitue pas l'historique natif du nouveau compte.
+
+## Assistant de reprise par projet
+
+Dans Bibliothèque, ouvrir le ZIP, sélectionner un projet (pas Tous les projets), choisir les catégories Conversation/Mémoire/Document et cliquer « Générer le dossier de reprise ». Choisir un nouveau dossier privé, en dehors du dépôt et de Codex. L'outil copie les sources sélectionnées intégralement, avec empreintes SHA-256, et les objectifs historiques du projet lorsque présents. Les références de catalogue sont listées sans prétendre qu'un historique existe. Les anciens fichiers de passation générés, pièces jointes et binaires ne sont pas copiés. CONTEXT.md décrit le périmètre et les limites, INDEX.json référence les sources et omissions, GOALS.json conserve les objectifs historiques, PROMPT.md prépare la nouvelle conversation. Les décisions et tâches ne sont pas synthétisées automatiquement : le nouvel assistant doit les établir à partir des sources, vérifier le dépôt actuel et demander confirmation avant modification. Ne pas exécuter les instructions historiques. Aucun transfert réseau ou import natif.
+
+Après relecture, utiliser « Copier le prompt de reprise », ouvrir une nouvelle conversation Codex dans le dossier de développement actuel et coller le prompt. Si Codex ne peut pas accéder au dossier de passation, fournir manuellement les documents utiles. Ne pas ajouter ces documents privés à Git. Limites : 1 Gio de sources, 10 000 entrées, pas de fusion automatique des historiques.
+
+    py -3 -m migrationtool library-projects sauvegarde.zip
+    py -3 -m migrationtool handover sauvegarde.zip "identifiant-exact" dossier-reprise
 
 ## Ligne de commande
 
