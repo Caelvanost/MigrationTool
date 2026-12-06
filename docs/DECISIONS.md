@@ -9,3 +9,7 @@
 
 - ADR-007 acceptée : classement exportable explicitement en JSON, identifiants stables hachés, pas de rapprochement automatique des doublons.
 - ADR-008 acceptée : index plein texte en mémoire, incluant les branches alternatives ; comparaison de snapshots autonomes avant toute implémentation incrémentale.
+
+- ADR-009 : résolution de project_id uniquement sur métadonnées explicites uniques ; priorité au nom direct.
+- ADR-010 : mode sélectif indépendant de l'original complet ; correspondances uniques seulement, index et avertissements.
+- ADR-011 : plafond du manifeste porté à 32 Mio, format schema 1 inchangé.

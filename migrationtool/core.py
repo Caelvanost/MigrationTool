@@ -12,8 +12,12 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
+from collections import Counter, defaultdict
+from .export_metadata import project_names, resolve_projects, attachment_report
+
 VERSION = 1
 MAX_JSON = 512 * 1024 * 1024
+MAX_MANIFEST = 32 * 1024 * 1024
 MAX_TOTAL = 50 * 1024**3
 CODEX_DIRS = ("sessions", "archived_sessions", "memories", "memories_v2")
 SECRET = re.compile(r"(^|[._-])(auth|token|tokens|credentials?|secrets?|passwords?|cookies?|api[_-]?key|private[_-]?key)([._-]|$)", re.I)
@@ -124,17 +128,21 @@ def parse_conversations(data, source):
         title = str(raw.get("title") or "Sans titre")
         # Only explicit names; opaque IDs are not resolved or guessed.
         project = raw.get("project_name") or raw.get("project_title")
+        nested = raw.get("project")
+        if not project and isinstance(nested, dict):
+            project = nested.get("name") or nested.get("title")
         if not isinstance(project, str) or not project.strip():
             project = "Non classé"
         ident = str(raw.get("id") or raw.get("conversation_id") or i)
         key = hashlib.sha256(f"{source}\0{i}\0{ident}".encode()).hexdigest()[:24]
-        out.append(Conversation(key, title, project, raw, source))
+        out.append(Conversation(key, title, project.strip(), raw, source))
     return out
 
 def load_export(path):
     path = Path(path)
     if zipfile.is_zipfile(path):
         result = []
+        names = defaultdict(set)
         with zipfile.ZipFile(path) as z:
             infos = list(zip_members(z))
             matches = [i for i in infos if re.fullmatch(r"conversations(?:[-_]\d+)?\.json", PurePosixPath(i.filename).name, re.I)]
@@ -144,12 +152,28 @@ def load_export(path):
                 if info.file_size > MAX_JSON:
                     raise ValueError("JSON trop volumineux (>512 Mio)")
                 with z.open(info) as f:
-                    result.extend(parse_conversations(json.load(f), info.filename))
+                    data = json.load(f)
+                    result.extend(parse_conversations(data, info.filename))
+                    if isinstance(data, dict):
+                        for key, values in project_names(data).items():
+                            names[key].update(values)
+            for info in infos:
+                if PurePosixPath(info.filename).name.lower() == "projects.json":
+                    if info.file_size > MAX_JSON:
+                        raise ValueError("Métadonnées de projets trop volumineuses.")
+                    with z.open(info) as stream:
+                        for key, values in project_names(json.load(stream)).items():
+                            names[key].update(values)
+            resolve_projects(result, names)
         return result
     if path.stat().st_size > MAX_JSON:
         raise ValueError("JSON trop volumineux (>512 Mio)")
     with path.open(encoding="utf-8-sig") as f:
-        return parse_conversations(json.load(f), path.name)
+        data = json.load(f)
+        result = parse_conversations(data, path.name)
+        if isinstance(data, dict):
+            resolve_projects(result, project_names(data))
+        return result
 
 def _regular_tree(root, warnings):
     root = Path(root)
@@ -178,7 +202,22 @@ def _regular_tree(root, warnings):
                 continue
             yield p, rel
 
-def create_backup(output, conversations, *, codex=None, documents=None, original=None, attachments=False):
+def attachment_candidates(infos):
+    return [i for i in infos if not secret_path(i.filename) and
+            (PurePosixPath(i.filename).name.startswith("file-") or
+             any(p.lower() in ("attachments", "assets", "uploads") for p in PurePosixPath(i.filename).parts[:-1]))]
+
+def inspect_export(path, conversations=None):
+    chats = list(conversations) if conversations is not None else load_export(path)
+    names = []
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            names = [i.filename for i in attachment_candidates(list(zip_members(z)))]
+    report = attachment_report(chats, names)
+    return {"projects": dict(sorted(Counter(c.project for c in chats).items())),
+            "conversation_count": len(chats), **report}
+
+def create_backup(output, conversations, *, codex=None, documents=None, original=None, attachments=False, linked_source=None):
     """Create one portable ZIP; optional inputs must be explicitly selected.
     Original export / unassigned attachments are account-wide, never project-specific.
     """
@@ -191,6 +230,8 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
         if source_root and output.resolve().is_relative_to(Path(source_root).resolve()):
             raise ValueError("La destination doit être hors des dossiers sources.")
     conversations = list(conversations)
+    if linked_source and (attachments or original):
+        raise ValueError("Choisir les pièces jointes liées OU la sauvegarde du compte entier.")
     warnings, entries, index = [], {}, []
     used_names = set()
     total = 0
@@ -284,12 +325,40 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
                         with src.open(info) as f:
                             write("account/attachments/" + name, f)
                 warnings.append("Pièces jointes : sélection heuristique, association aux chats non garantie.")
+            if linked_source:
+                if not zipfile.is_zipfile(linked_source):
+                    raise ValueError("Pièces jointes liées : export ZIP requis.")
+                # Resolve against all source chats to detect conflicts with unselected IDs.
+                all_chats = load_export(linked_source)
+                all_by_key = {c.key: c for c in all_chats}
+                if any(c.key not in all_by_key or c.raw != all_by_key[c.key].raw for c in conversations):
+                    raise ValueError("Les conversations sélectionnées ne correspondent pas à cet export.")
+                with zipfile.ZipFile(linked_source) as src:
+                    candidates = attachment_candidates(list(zip_members(src)))
+                    infos = {i.filename: i for i in candidates}
+                    report = attachment_report(all_chats, infos)
+                    records = {c.key: report["conversations"][c.key] for c in conversations}
+                    linked = sorted({r["candidates"][0] for rows in records.values()
+                                     for r in rows if r["status"] == "matched"})
+                    for name in linked:
+                        with src.open(infos[name]) as stream:
+                            write("linked_attachments/" + name, stream)
+                    for rows in records.values():
+                        for record in rows:
+                            if record["status"] == "matched":
+                                record["archive_path"] = "linked_attachments/" + record["candidates"][0]
+                            elif record["status"] == "ambiguous":
+                                record["candidate_count"] = len(record["candidates"])
+                                record["candidates"] = []
+                    put("linked_attachments/index.json", json_bytes({"conversations": records}))
+                    unresolved = sum(r["status"] != "matched" for rows in records.values() for r in rows)
+                    warnings.append(f"Pièces jointes liées : {len(linked)} fichiers copiés, {unresolved} références non résolues. Formats inconnus non pris en charge.")
             put("index.json", json_bytes(index))
             put("RESTORE.md", ("# Restauration\n\nVérifier puis extraire avec MigrationTool dans un nouveau dossier. Importer les Markdown pertinents et les documents dans un nouveau projet ChatGPT. Copier les instructions manuellement. Les fichiers Codex sont des références locales, pas une restauration de compte. Ne pas écraser .codex. Cette archive peut contenir des données privées ; elle n'est pas chiffrée.\n").encode())
             manifest = {"schema": VERSION, "created_utc": datetime.now(timezone.utc).isoformat(),
                         "conversations": len(index), "warnings": warnings, "files": entries}
             data = json_bytes(manifest)
-            if len(data) > 1024 * 1024:
+            if len(data) > MAX_MANIFEST:
                 raise ValueError("Manifeste trop volumineux")
             z.writestr("manifest.json", data)
         verify_backup(staging)
@@ -306,7 +375,7 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
 
 def _verify_open(z, target=None):
     infos = {i.filename: i for i in zip_members(z)}
-    if "manifest.json" not in infos or infos["manifest.json"].file_size > 1024 * 1024:
+    if "manifest.json" not in infos or infos["manifest.json"].file_size > MAX_MANIFEST:
         raise ValueError("Manifeste absent ou trop volumineux")
     manifest = json.loads(z.read("manifest.json"))
     if manifest.get("schema") != VERSION or not isinstance(manifest.get("files"), dict):

@@ -1,4 +1,4 @@
-# MigrationTool v0.2.0
+# MigrationTool v0.3.0
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -37,9 +37,18 @@ La recherche plein texte optionnelle inclut toutes les branches des messages, sa
     py -3 -m migrationtool backup sauvegarde.zip --export export.zip --classification classification.json --project "Mon projet"
     py -3 -m migrationtool compare ancienne.zip nouvelle.zip
 
+## Métadonnées et pièces jointes
+
+« Inventaire de l’export » affiche les projets et les références structurées de fichiers (toutes branches) avec états matched, ambiguous ou missing. Les noms explicites de projet priment ; un project_id peut être résolu via un enregistrement id/nom unique dans projects.json ou un tableau projects intégré. Les conflits restent non classés.
+
+Cocher « Pièces jointes liées à la sélection uniquement » pour copier les candidats uniques des conversations sélectionnées sans intégrer l'export complet ni les pièces jointes non associées. Ce mode est exclusif des options de sauvegarde du compte entier. Un index dans linked_attachments/index.json indique les références et chemins archivés. Les références manquantes/ambiguës ne sont pas copiées. Le rapprochement utilise des IDs structurés et conventions de noms de fichiers, jamais le texte libre. Les adaptateurs restent à confirmer sur des exports réels expurgés.
+
+    py -3 -m migrationtool inspect export.zip
+    py -3 -m migrationtool backup projet.zip --export export.zip --project "Mon projet" --linked-attachments
+
 ## Confidentialité et limites
 
-Les archives sont privées mais **non chiffrées**. Les conversations, sessions, pièces jointes et exports bruts peuvent contenir des secrets même si certains noms de fichiers sont exclus. Ne jamais les publier sur GitHub. Examiner les fichiers et utiliser un stockage chiffré. L'original complet contient potentiellement tous les chats du compte, même si une sélection est active. Les pièces jointes ne sont pas associées automatiquement aux conversations. Les noms explicites de projet sont utilisés quand disponibles ; les autres chats sont non classés. La configuration Codex n'est pas copiée automatiquement, car elle peut contenir des secrets. Fournir une copie expurgée dans Documents si nécessaire.
+Les archives sont privées mais **non chiffrées**. Les conversations, sessions, pièces jointes et exports bruts peuvent contenir des secrets même si certains noms de fichiers sont exclus. Ne jamais les publier sur GitHub. Examiner les fichiers et utiliser un stockage chiffré. L'original complet contient potentiellement tous les chats du compte, même si une sélection est active. Les pièces jointes ne sont associées que pour les formats de références reconnus et les correspondances uniques. Les projets sans nom explicite ni correspondance unique de métadonnées restent non classés. La configuration Codex n'est pas copiée automatiquement, car elle peut contenir des secrets. Fournir une copie expurgée dans Documents si nécessaire.
 
 Markdown et HTML représentent la branche active ; le JSON conserve l'objet complet et ses branches alternatives. Les modèles MEMORY.md, HANDOVER.md et PROJECT_INSTRUCTIONS.md sont à compléter : aucune mémoire serveur n'est extraite. La restauration n'écrit jamais dans les bases de ChatGPT/Codex et ne recrée pas leurs chats natifs. Le classement manuel est conservé dans l'archive et peut être exporté puis rechargé avec un fichier JSON de classement privé. Les identifiants sont hachés ; les conversations sans identifiant stable ne sont reconnues que si leur JSON brut est identique. Les doublons ambigus ne sont jamais affectés automatiquement. L'intégrité SHA-256 détecte les corruptions, pas la falsification malveillante d'un manifeste non signé.
 

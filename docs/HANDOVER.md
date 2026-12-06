@@ -1,3 +1,3 @@
 # Passation
 
-Lire AGENTS.md, STATUS.md, REQUIREMENTS.md et ARCHITECTURE.md. Le moteur core.py est indépendant de la GUI/CLI ; catalog.py gère profils et recherche. Le classement est sauvegardé explicitement ; les archives restent indépendantes, compare ne crée pas de delta. Vérifier les tests GitHub Actions v0.2.0, valider l'interface Windows et un export expurgé, puis étudier les pièces jointes et l'incrémental. Ne jamais manipuler les bases internes de l'application ni publier des données utilisateur.
+Lire AGENTS.md, STATUS.md, REQUIREMENTS.md et ARCHITECTURE.md. core.py gère les archives, catalog.py le classement/recherche, export_metadata.py les métadonnées et pièces jointes. Vérifier Actions, tester sur Windows et avec export expurgé ; compléter les schémas seulement à partir de preuves. Priorité suivante : profils de sauvegarde et incrémental vérifié. Ne jamais manipuler les bases internes ni publier les exports.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- Résolution prudente des projets par métadonnées explicites.
+- Inventaire des références de pièces jointes et états de rapprochement.
+- Export sélectif des pièces jointes liées, sans export complet du compte.
+- Plafond de manifeste porté à 32 Mio ; nouveaux tests synthétiques.
+
 ## 0.2.0
 - Classement JSON portable réutilisable entre exports, rapprochement par ID stable ou empreinte du contenu.
 - Recherche plein texte dans toutes les branches, insensible à la casse et aux accents.

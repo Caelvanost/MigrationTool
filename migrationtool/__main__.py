@@ -1,7 +1,7 @@
 import argparse
 import json
 from pathlib import Path
-from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups
+from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups, inspect_export
 from .catalog import apply_profile, matches, searchable_content
 
 def main():
@@ -12,6 +12,8 @@ def main():
     ls.add_argument("--classification")
     ls.add_argument("--query")
     ls.add_argument("--full-text", action="store_true")
+    inspect = subs.add_parser("inspect")
+    inspect.add_argument("export")
     diff = subs.add_parser("compare")
     diff.add_argument("old")
     diff.add_argument("new")
@@ -24,6 +26,7 @@ def main():
     backup.add_argument("--documents")
     backup.add_argument("--original", action="store_true", help="Inclure l'export complet du compte")
     backup.add_argument("--attachments", action="store_true", help="Inclure les pièces jointes du compte et l'export complet")
+    backup.add_argument("--linked-attachments", action="store_true", help="Copier uniquement les pièces jointes liées aux chats sélectionnés")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -41,6 +44,8 @@ def main():
             for c in chats:
                 if not args.query or matches(c, args.query, searchable_content(c) if args.full_text else None):
                     print(f"{c.key}\t{c.project}\t{c.title}")
+        elif args.action == "inspect":
+            print(json.dumps(inspect_export(args.export), ensure_ascii=False, indent=2))
         elif args.action == "compare":
             print(json.dumps(compare_backups(args.old, args.new), ensure_ascii=False, indent=2))
         elif args.action == "backup":
@@ -51,11 +56,13 @@ def main():
                 apply_profile(args.classification, chats)
             if args.project:
                 chats = [c for c in chats if c.project == args.project]
-            if (args.original or args.attachments) and not args.export:
+            if args.linked_attachments and (args.original or args.attachments):
+                parser.error("--linked-attachments est incompatible avec --original et --attachments")
+            if (args.original or args.attachments or args.linked_attachments) and not args.export:
                 parser.error("--original/--attachments exige --export")
             result = create_backup(args.output, chats, codex=args.codex, documents=args.documents,
                                    original=args.export if args.original or args.attachments else None,
-                                   attachments=args.attachments)
+                                   attachments=args.attachments, linked_source=args.export if args.linked_attachments else None)
             print(json.dumps({"conversations": result["conversations"], "warnings": result["warnings"]}, ensure_ascii=False, indent=2))
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")

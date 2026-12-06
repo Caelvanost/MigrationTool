@@ -4,7 +4,7 @@ import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
-from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups
+from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups, inspect_export
 from .catalog import save_profile, apply_profile, searchable_content, matches
 
 class App:
@@ -22,6 +22,7 @@ class App:
         self.search = tk.StringVar()
         self.original = tk.BooleanVar()
         self.attachments = tk.BooleanVar()
+        self.linked_attachments = tk.BooleanVar()
         self.status = tk.StringVar(value="Choisir un export ou un dossier Codex.")
         self.jobs = queue.Queue()
         self.busy = False
@@ -44,7 +45,7 @@ class App:
         self.search.trace_add("write", lambda *_: self.schedule_search())
         profiles = ttk.Frame(frame)
         profiles.pack(fill="x", pady=4)
-        for label, fn in (("Enregistrer le classement", self.save_classification), ("Charger le classement", self.load_classification)):
+        for label, fn in (("Enregistrer le classement", self.save_classification), ("Charger le classement", self.load_classification), ("Inventaire de l’export", self.inspect)):
             b = ttk.Button(profiles, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
@@ -68,6 +69,7 @@ class App:
             ttk.Button(row, text="Parcourir", command=lambda v=var: self.pick_dir(v)).pack(side="left")
         ttk.Checkbutton(frame, text="Inclure l'export original COMPLET du compte", variable=self.original).pack(anchor="w")
         ttk.Checkbutton(frame, text="Inclure les pièces jointes repérables (compte entier, inclut l'original)", variable=self.attachments).pack(anchor="w")
+        ttk.Checkbutton(frame, text="Pièces jointes liées à la sélection uniquement (sans export original)", variable=self.linked_attachments).pack(anchor="w")
         ttk.Label(frame, text="Archives non chiffrées : conserver dans un emplacement privé. Fermer Codex avant sa sauvegarde.", wraplength=950).pack(anchor="w", pady=5)
         row = ttk.Frame(frame)
         row.pack(fill="x")
@@ -192,6 +194,22 @@ class App:
             except Exception as exc:
                 messagebox.showerror("Erreur", str(exc))
 
+    def inspect(self):
+        if not self.source:
+            messagebox.showwarning("Export requis", "Importer un export ChatGPT.")
+            return
+        source, chats = self.source, list(self.chats)
+        def done(report):
+            import json
+            window = tk.Toplevel(self.root)
+            window.title("Inventaire de l'export")
+            widget = tk.Text(window, wrap="word")
+            widget.pack(fill="both", expand=True)
+            widget.insert("1.0", json.dumps(report, ensure_ascii=False, indent=2))
+            widget.configure(state="disabled")
+            self.status.set("Inventaire terminé.")
+        self.work(lambda: inspect_export(source, chats), done)
+
     def compare(self):
         a = filedialog.askopenfilename(title="Ancienne sauvegarde", filetypes=[("Sauvegarde ZIP", "*.zip")])
         if not a:
@@ -234,6 +252,14 @@ class App:
             messagebox.showwarning("Sélection", "Sélectionner des conversations ou un dossier.")
             return
         attachments = self.attachments.get()
+        linked = self.linked_attachments.get()
+        if linked and (self.original.get() or attachments):
+            messagebox.showwarning("Options incompatibles", "Choisir les pièces jointes liées OU la sauvegarde du compte entier.")
+            return
+        if linked and (not self.source or not chats):
+            messagebox.showwarning("Sélection", "Importer un ZIP et sélectionner les conversations.")
+            return
+        linked_source = self.source if linked else None
         original = self.source if self.original.get() or attachments else None
         if (self.original.get() or attachments) and not self.source:
             messagebox.showwarning("Export requis", "Importer un export ChatGPT.")
@@ -243,7 +269,7 @@ class App:
         output = filedialog.asksaveasfilename(defaultextension=".zip", filetypes=[("Sauvegarde ZIP", "*.zip")])
         if output:
             self.work(lambda: create_backup(output, chats, codex=codex, documents=docs, original=original,
-                                            attachments=attachments),
+                                            attachments=attachments, linked_source=linked_source),
                       lambda result: self.report("Sauvegarde vérifiée", result))
 
     def report(self, title, manifest):
