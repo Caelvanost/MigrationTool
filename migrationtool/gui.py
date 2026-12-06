@@ -10,6 +10,7 @@ from .differential import create_differential, rebuild_full
 from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
 from .encryption import encrypt_file, decrypt_file, verify_encrypted
 from .history import History
+from .codex_backup import expand_path
 from . import __version__
 
 class App:
@@ -99,6 +100,8 @@ class App:
             ttk.Label(row, text=label, width=32).pack(side="left")
             ttk.Entry(row, textvariable=var).pack(side="left", fill="x", expand=True)
             ttk.Button(row, text="Parcourir", command=lambda v=var: self.pick_dir(v)).pack(side="left")
+            if var is self.codex:
+                ttk.Button(row, text="Détecter .codex", command=self.detect_codex).pack(side="left", padx=4)
         ttk.Checkbutton(backup_tab, text="Inclure l'export original COMPLET du compte", variable=self.original).pack(anchor="w")
         ttk.Checkbutton(backup_tab, text="Inclure les pièces jointes repérables (compte entier, inclut l'original)", variable=self.attachments).pack(anchor="w")
         ttk.Checkbutton(backup_tab, text="Pièces jointes liées à la sélection uniquement (sans export original)", variable=self.linked_attachments).pack(anchor="w")
@@ -163,6 +166,15 @@ class App:
         if self.search_job is not None:
             self.root.after_cancel(self.search_job)
         self.search_job = self.root.after(200, self.refresh)
+
+    def detect_codex(self):
+        import os
+        root = expand_path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+        if root.is_dir():
+            self.codex.set(str(root))
+            self.status.set("Dossier Codex trouvé. Fermer Codex avant de sauvegarder.")
+        else:
+            messagebox.showwarning("Codex", "Aucun dossier par défaut trouvé. Choisir le dossier manuellement.")
 
     def pick_dir(self, var):
         path = filedialog.askdirectory(initialdir=str(Path.home()))
@@ -463,7 +475,7 @@ class App:
         if (self.original.get() or attachments) and not self.source:
             messagebox.showwarning("Export requis", "Importer un export ChatGPT.")
             return
-        if not messagebox.askyesno("Confirmer", f"Sauvegarder {len(chats)} conversations ? Les dossiers optionnels et l'export original peuvent contenir des données privées de tout le compte."):
+        if not messagebox.askyesno("Confirmer", f"Sauvegarder {len(chats)} conversations ? Les dossiers optionnels et l'export original peuvent contenir des données privées de tout le compte. Les bases Codex et métadonnées peuvent contenir des informations sensibles ; fermer Codex avant de continuer."):
             return
         output = filedialog.asksaveasfilename(defaultextension=".zip", filetypes=[("Sauvegarde ZIP", "*.zip")])
         if output:
@@ -472,8 +484,18 @@ class App:
                       lambda result: self.report("Sauvegarde vérifiée", result), "backup")
 
     def report(self, title, manifest):
-        text = f"{title} : {manifest['conversations']} conversations."
-        self.status.set(text)
+        text = f"{title} : {manifest['conversations']} conversations ChatGPT."
+        counts = manifest.get("codex")
+        if isinstance(counts, dict):
+            text += (f"\nFichiers de sessions Codex : {counts.get('session_files', 0)}"
+                     f"\nFichiers de sessions archivées : {counts.get('archived_session_files', 0)}"
+                     f"\nBases SQLite sauvegardées : {counts.get('sqlite_databases', 0)}"
+                     f"\nFichiers de mémoire : {counts.get('memory_files', 0)}"
+                     f"\nFichiers de projets : {counts.get('project_files', 0)}"
+                     f"\nAutres fichiers Codex : {counts.get('other_files', 0)}")
+        files = manifest.get("files", {})
+        text += f"\nFichiers vérifiés : {len(files)} — {sum(v['size'] for v in files.values()) / 1024**2:.2f} Mio non compressés."
+        self.status.set(title + " — " + str(len(files)) + " fichiers vérifiés.")
         warnings = manifest.get("warnings", [])
         messagebox.showinfo(title, text + ("\n\nAvertissements :\n" + "\n".join(warnings[:20]) +
                             ("\nVoir manifest.json pour la liste complète." if len(warnings) > 20 else "") if warnings else ""))

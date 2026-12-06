@@ -11,3 +11,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  encryption.py : enveloppe binaire MTENC001, header big endian (magic 8, sel 16, nonce 12, taille uint64), ciphertext de longueur égale au clair, tag 16. Header AAD. KDF fixe par version. Déchiffrement à deux passes, fichier temporaire puis publication exclusive. Les ZIP ordinaires restent inchangés.
 
  history.py : SQLite local, liste blanche d'opérations, résultat booléen et horodatage, rétention 500. GUI : quatre onglets, worker unique, barre d'activité. windows_gui.py/windows_cli.py : points d'entrée absolus pour PyInstaller ; scripts/build-windows.ps1 et workflow windows-build.yml assurent compilation, smoke test CLI et artefacts SHA-256.
+
+ codex_backup.py : capture sur liste blanche des répertoires et métadonnées, snapshots SQLite (copie privée DB+WAL, contrôles de stabilité, backup SQLite, quick_check). Le manifeste schema 1 peut contenir codex (compteurs), codex_inventory.json contient les chemins archivés. Pas de migration native ni interprétation des schémas SQLite.

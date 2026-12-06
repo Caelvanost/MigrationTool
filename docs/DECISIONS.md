@@ -22,3 +22,5 @@
 
 - ADR-016 : PyInstaller onefile Windows x64, deux points d'entrée GUI et CLI, build CI avec tests et SHA-256 ; pas de signature ni de release automatique.
 - ADR-017 : journal SQLite minimal opt-in à chaque session, 500 entrées, aucune donnée utilisateur descriptive. Barre d'activité indéterminée plutôt qu'un pourcentage fictif.
+
+- ADR-018 : suite au retour de test Windows, sauvegarder les bases Codex reconnues via copie DB+WAL privée puis API SQLite backup et quick_check ; jamais ouvrir la base source via SQLite. Échec de capture connu = pas d'archive publiée. Pas de capture des bases inconnues ni des runtimes.

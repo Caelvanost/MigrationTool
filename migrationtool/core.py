@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 
 from collections import Counter, defaultdict
 from .export_metadata import project_names, resolve_projects, attachment_report
+from .codex_backup import capture_codex, expand_path, runtime_root
 
 VERSION = 1
 MAX_JSON = 512 * 1024 * 1024
@@ -226,6 +227,10 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
         raise FileExistsError(output)
     if not output.parent.is_dir():
         raise ValueError("Dossier de destination inexistant")
+    codex = expand_path(codex) if codex else None
+    documents = expand_path(documents) if documents else None
+    if documents and runtime_root(documents):
+        raise ValueError("AppData/OpenAI/Codex est un dossier de runtimes, pas de documents. Retirer cette source.")
     for source_root in (codex, documents):
         if source_root and output.resolve().is_relative_to(Path(source_root).resolve()):
             raise ValueError("La destination doit être hors des dossiers sources.")
@@ -233,6 +238,7 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
     if linked_source and (attachments or original):
         raise ValueError("Choisir les pièces jointes liées OU la sauvegarde du compte entier.")
     warnings, entries, index = [], {}, []
+    codex_counts = None
     used_names = set()
     total = 0
     with tempfile.TemporaryDirectory(prefix="migrationtool-", dir=output.parent) as temp:
@@ -294,18 +300,14 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
                         continue
                     local("documents/" + rel, p)
             if codex:
-                root = Path(codex)
-                if root.is_symlink() or getattr(root.lstat(), "st_file_attributes", 0) & 0x400:
-                    raise ValueError("Racine Codex liée interdite")
-                for name in CODEX_DIRS:
-                    folder = root / name
-                    if folder.is_dir():
-                        for p, rel in _regular_tree(folder, warnings):
-                            local("codex/" + name + "/" + rel, p)
-                    else:
-                        warnings.append("Dossier Codex absent : " + name)
-                # config.toml may contain literal secrets. Never copy automatically.
-                warnings.append("Configuration Codex non copiée ; fournir une copie expurgée dans Documents.")
+                codex_counts = capture_codex(codex, temp, local, _regular_tree, warnings, secret_path)
+                put("codex_inventory.json", json_bytes({
+                    "counts": codex_counts,
+                    "files": sorted(name for name in entries if name.startswith("codex/")),
+                    "notes": ["Bases SQLite reconnues consolidées avec WAL sur une copie privée.",
+                              "Configuration, authentification, caches, runtimes et bases non reconnues non copiés.",
+                              "Les nombres de fichiers ne sont pas des nombres de conversations ou de souvenirs.",
+                              "Données privées : sauvegarde documentaire, pas de réinjection dans Codex."]}))
             if original:
                 p = Path(original)
                 local("account/original/" + safe_name(p.name), p)
@@ -357,6 +359,8 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
             put("RESTORE.md", ("# Restauration\n\nVérifier puis extraire avec MigrationTool dans un nouveau dossier. Importer les Markdown pertinents et les documents dans un nouveau projet ChatGPT. Copier les instructions manuellement. Les fichiers Codex sont des références locales, pas une restauration de compte. Ne pas écraser .codex. Cette archive peut contenir des données privées ; elle n'est pas chiffrée.\n").encode())
             manifest = {"schema": VERSION, "created_utc": datetime.now(timezone.utc).isoformat(),
                         "conversations": len(index), "warnings": warnings, "files": entries}
+            if codex_counts is not None:
+                manifest["codex"] = codex_counts
             data = json_bytes(manifest)
             if len(data) > MAX_MANIFEST:
                 raise ValueError("Manifeste trop volumineux")

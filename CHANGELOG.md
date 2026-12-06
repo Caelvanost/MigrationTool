@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+- Capture de métadonnées et bases SQLite Codex reconnues avec consolidation du WAL sur copie privée.
+- Compteurs Codex distincts, inventaire et détection du dossier .codex.
+- Refus du dossier de runtimes AppData/OpenAI/Codex ; nouveaux tests synthétiques.
+
 ## 0.6.0
 - Interface à quatre onglets, compteur de sélection et barre d'activité.
 - Journal d'opérations GUI opt-in, sans chemins ni contenu.

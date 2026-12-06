@@ -86,7 +86,7 @@ def main():
             result = create_backup(args.output, chats, codex=args.codex, documents=args.documents,
                                    original=args.export if args.original or args.attachments else None,
                                    attachments=args.attachments, linked_source=args.export if args.linked_attachments else None)
-            print(json.dumps({"conversations": result["conversations"], "warnings": result["warnings"]}, ensure_ascii=False, indent=2))
+            print(json.dumps({"conversations": result["conversations"], "codex": result.get("codex"), "warnings": result["warnings"]}, ensure_ascii=False, indent=2))
         elif args.action == "delta":
             print(json.dumps(create_differential(args.base, args.latest, args.output), ensure_ascii=False))
         elif args.action == "rebuild":
@@ -102,7 +102,7 @@ def main():
             print("Profil enregistré. Garder ce fichier privé.")
         elif args.action == "profile-run":
             result = run_backup_profile(load_backup_profile(args.profile), args.output, export_override=args.export)
-            print(json.dumps({"conversations": result["conversations"], "warnings": result["warnings"]}, ensure_ascii=False))
+            print(json.dumps({"conversations": result["conversations"], "codex": result.get("codex"), "warnings": result["warnings"]}, ensure_ascii=False))
         elif args.action in ("encrypt", "decrypt", "verify-encrypted"):
             import sys
             if not sys.stdin.isatty():

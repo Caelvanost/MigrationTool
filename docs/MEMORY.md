@@ -11,3 +11,5 @@ En 0.4.0, la sauvegarde différentielle conserve les modifications par rapport �
 En 0.5.0, l'enveloppe chiffrée est facultative et indépendante du format de sauvegarde. Les sources en clair restent présentes ; aucune suppression automatique ou récupération de mot de passe.
 
 En 0.6.0, l'objectif est de distribuer une application Windows autonome. Le journal local est facultatif et limité à des métadonnées opérationnelles, sans chemins ni contenu. Les artefacts de CI ne constituent pas une release stable.
+
+Retour utilisateur Windows : le dossier .codex contient sessions, archived_sessions, .chatgpt-projects, sqlite, skills, rules, generated_images, session_index.jsonl et des bases memories_N/state_N/thread_history_N/goals_N ainsi que .codex-global-state. AppData/Local/OpenAI/Codex contient bin et runtimes. Le dossier Roaming correspondant n'existe pas sur cette installation. Aucun contenu de base inspecté. Le correctif v0.6.1 vise ces formats observés sans prétendre à une restauration native.

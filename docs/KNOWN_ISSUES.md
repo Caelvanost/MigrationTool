@@ -19,3 +19,5 @@
 
 - L'historique GUI est un journal minimal, pas un catalogue de sauvegardes. Les entrées SQLite ne sont pas chiffrées ; effacer le journal ne constitue pas un effacement sécurisé. Pas de pourcentage de progression ni d'annulation d'une tâche en cours.
 - Exécutables Windows x64 non signés, artefacts CI temporaires. Test de lancement GUI manuel requis ; smoke test automatisé CLI uniquement.
+
+- Les bases et métadonnées Codex peuvent contenir des données sensibles ; pas d'expurgation du contenu. Dossiers et bases inconnus non copiés. Les compteurs portent sur les fichiers, non sur les lignes SQLite ni conversations uniques. Fermer l'application : contrôle de stabilité par taille/mtime/inode, pas de snapshot atomique global. Le rôle exact des bases propriétaires n'est pas confirmé.

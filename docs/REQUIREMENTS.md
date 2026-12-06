@@ -11,3 +11,5 @@ R16 Créer un différentiel de deux snapshots vérifiés, reconstruire une archi
 R18 Chiffrer/authentifier les fichiers par phrase de passe avec sel et nonce aléatoires. R19 Refuser les conteneurs altérés, tronqués, mauvais mots de passe et destinations existantes. R20 Ne jamais enregistrer les mots de passe ni publier de clair non authentifié ; maintenir la lecture des ZIP ordinaires sans dépendance optionnelle.
 
 R21 Fournir un build Windows x64 autonome GUI/CLI et vérifier le CLI compilé avec une fixture. R22 Regrouper les fonctions par onglets et signaler les traitements actifs. R23 Journal facultatif minimal, borné et effaçable, sans chemins, contenu ou secrets.
+
+R24 Capturer les métadonnées et bases SQLite Codex reconnues sans modifier les sources, y compris les transactions WAL validées. R25 Distinguer les compteurs ChatGPT et Codex et fournir un inventaire ; refuser le dossier de runtimes utilisé à tort.
