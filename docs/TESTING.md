@@ -7,3 +7,5 @@ Workflow précédent a188e2b : runs push et pull_request signalés réussis par 
 Tests v0.3.0 : résolution de projets avec conflit et priorité du nom, inventaire des références structurées, exclusions et export sélectif, modes incompatibles, métadonnées intégrées. Fixtures synthétiques uniquement.
 
 Les workflows push et pull_request de 9fe0eb7 (v0.2.0) et eb33a49 (v0.3.0) sont réussis. Tests v0.4.0 : différentiel avec ajouts/retraits/modifications, mauvaise base, corruption, différentiel vide, reconstruction et non-écrasement ; profil portable, filtre projet vide, mode invalide et remplacement export. Résultats v0.4.0 à vérifier.
+
+Les workflows push et pull_request de 59e2644 (v0.4.0) ont réussi. v0.5.0 : 8 tests supplémentaires (roundtrip ZIP, mauvais mot de passe, modification header/ciphertext/tag, troncature/ajout, non-écrasement, aléa et fichier vide, mot de passe court, lecture multi-blocs). CI installe requirements-crypto.txt. Résultats à vérifier. Pas d'audit cryptographique indépendant.

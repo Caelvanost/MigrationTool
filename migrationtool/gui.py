@@ -8,6 +8,7 @@ from .core import load_export, create_backup, verify_backup, restore_backup, com
 from .catalog import save_profile, apply_profile, searchable_content, matches
 from .differential import create_differential, rebuild_full
 from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
+from .encryption import encrypt_file, decrypt_file, verify_encrypted
 
 class App:
     def __init__(self, root):
@@ -55,6 +56,14 @@ class App:
         advanced.pack(fill="x", pady=4)
         for label, fn in (("Créer différentiel", self.make_delta), ("Reconstruire ZIP", self.rebuild), ("Créer profil", self.make_profile), ("Exécuter profil", self.run_profile)):
             b = ttk.Button(advanced, text=label, command=fn)
+            b.pack(side="left", padx=3)
+            self.buttons.append(b)
+        security = ttk.Frame(frame)
+        security.pack(fill="x", pady=4)
+        for label, fn in (("Chiffrer un fichier", lambda: self.crypto("encrypt")),
+                          ("Déchiffrer", lambda: self.crypto("decrypt")),
+                          ("Vérifier le chiffrement", lambda: self.crypto("verify"))):
+            b = ttk.Button(security, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
         table = ttk.Frame(frame)
@@ -290,6 +299,43 @@ class App:
         if output:
             self.work(lambda: run_backup_profile(settings, output, export_override=override),
                       lambda result: self.report("Sauvegarde du profil vérifiée", result))
+
+    def crypto(self, action):
+        source = filedialog.askopenfilename(title="Fichier source",
+            filetypes=[("Tous les fichiers", "*.*")] if action == "encrypt" else [("Conteneur chiffré", "*.mtenc"), ("Tous les fichiers", "*.*")])
+        if not source:
+            return
+        output = None
+        if action != "verify":
+            output = filedialog.asksaveasfilename(title="Nouveau fichier",
+                defaultextension=".mtenc" if action == "encrypt" else "",
+                initialfile=Path(source).name + ".mtenc" if action == "encrypt" else Path(source).stem)
+            if not output:
+                return
+        password = simpledialog.askstring("Phrase de passe", "Phrase de passe (12 caractères minimum pour chiffrer) :", show="*")
+        if password is None:
+            return
+        if action == "encrypt":
+            confirmation = simpledialog.askstring("Confirmation", "Confirmer la phrase de passe :", show="*")
+            if password != confirmation:
+                messagebox.showwarning("Phrase de passe", "Les phrases de passe diffèrent.")
+                return
+            if not messagebox.askyesno("Chiffrement", "La source non chiffrée sera conservée. Sans la phrase de passe, le conteneur sera irrécupérable. Continuer ?"):
+                return
+            fn = lambda: encrypt_file(source, output, password)
+            result_message = "Fichier chiffré et authentifié. Source conservée."
+        elif action == "decrypt":
+            if not messagebox.askyesno("Déchiffrement", "Le fichier de destination sera en clair. Choisir un stockage privé. Continuer ?"):
+                return
+            fn = lambda: decrypt_file(source, output, password)
+            result_message = "Fichier authentifié et déchiffré. Vérifier ensuite le ZIP si applicable."
+        else:
+            fn = lambda: verify_encrypted(source, password)
+            result_message = "Authentification cryptographique réussie."
+        def done(_):
+            self.status.set(result_message)
+            messagebox.showinfo("Chiffrement", result_message)
+        self.work(fn, done)
 
     def compare(self):
         a = filedialog.askopenfilename(title="Ancienne sauvegarde", filetypes=[("Sauvegarde ZIP", "*.zip")])

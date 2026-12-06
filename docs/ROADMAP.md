@@ -2,6 +2,7 @@
 
 - v0.2.0 : classement portable, recherche et comparaison.
 - v0.3.0 : métadonnées et pièces jointes sélectives.
-- v0.4.0 : profils réutilisables et différentiel à base unique, reconstruction vérifiée.
-- Priorité : validation manuelle Windows et export réel expurgé ; chiffrement par bibliothèque reconnue et packaging Windows.
-- À étudier : incrémental direct depuis les sources, historique multi-versions et indexation de snapshots. Ne pas introduire de chaîne fragile sans bénéfice mesurable.
+- v0.4.0 : profils et différentiel à base unique.
+- v0.5.0 : chiffrement authentifié facultatif, conteneur versionné.
+- Priorité : packaging Windows, ergonomie et validation manuelle avec export réel expurgé.
+- À étudier : incrémental direct, historique multi-versions, indexation de snapshots et revue indépendante du format cryptographique.

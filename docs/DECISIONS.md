@@ -16,3 +16,6 @@
 
 - ADR-012 : différentiel à base unique plutôt que chaîne incrémentale ; manifeste cible et empreinte canonique du manifeste de base, reconstruction vérifiée avant publication.
 - ADR-013 : profils JSON explicites sans exécution automatique, réutilisables avec remplacement de l'export ; ne pas enregistrer de secrets ni de messages.
+
+- ADR-014 : cryptography facultative, AES-256-GCM avec PBKDF2-HMAC-SHA256 (600 000 itérations), format MTENC001 et en-tête authentifié. Pas de primitive cryptographique réimplémentée ni de secret en arguments CLI.
+- ADR-015 : authentifier avant écriture du clair, puis revérifier avant publication exclusive ; conserver toutes les sources. Chiffrement comme enveloppe indépendante du moteur ZIP.

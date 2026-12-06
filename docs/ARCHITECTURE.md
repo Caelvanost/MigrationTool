@@ -7,3 +7,5 @@ migrationtool/core.py : parsing JSON et ZIP, branche active, exports, copie de f
 export_metadata.py : résolution de métadonnées et références structurées, rapprochement par nom/ID. core.inspect_export fournit le rapport ; create_backup(..., linked_source=...) copie les fichiers uniques dans linked_attachments/ et écrit un index privé. Mode exclusif des options de compte entier.
 
  differential.py : delta.json (format, empreinte base, manifeste cible, fichiers modifiés et retirés), payload/ ; reconstruction de ZIP schema 1 par vérification des tailles et SHA-256. backup_profiles.py : validation JSON, chargement des options et orchestration du moteur core. Aucune chaîne de deltas ni tâche planifiée.
+
+ encryption.py : enveloppe binaire MTENC001, header big endian (magic 8, sel 16, nonce 12, taille uint64), ciphertext de longueur égale au clair, tag 16. Header AAD. KDF fixe par version. Déchiffrement à deux passes, fichier temporaire puis publication exclusive. Les ZIP ordinaires restent inchangés.

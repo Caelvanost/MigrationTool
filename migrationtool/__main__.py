@@ -1,10 +1,12 @@
 import argparse
+import getpass
 import json
 from pathlib import Path
 from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups, inspect_export
 from .catalog import apply_profile, matches, searchable_content
 from .differential import create_differential, rebuild_full, restore_differential
 from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
+from .encryption import encrypt_file, decrypt_file, verify_encrypted
 
 def main():
     parser = argparse.ArgumentParser(description="MigrationTool : sauvegarde locale")
@@ -43,6 +45,11 @@ def main():
     run.add_argument("profile")
     run.add_argument("output")
     run.add_argument("--export")
+    for action in ("encrypt", "decrypt", "verify-encrypted"):
+        cmd = subs.add_parser(action)
+        cmd.add_argument("source")
+        if action != "verify-encrypted":
+            cmd.add_argument("output")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -96,6 +103,22 @@ def main():
         elif args.action == "profile-run":
             result = run_backup_profile(load_backup_profile(args.profile), args.output, export_override=args.export)
             print(json.dumps({"conversations": result["conversations"], "warnings": result["warnings"]}, ensure_ascii=False))
+        elif args.action in ("encrypt", "decrypt", "verify-encrypted"):
+            import sys
+            if not sys.stdin.isatty():
+                raise ValueError("Un terminal interactif est requis pour saisir le mot de passe sans écho.")
+            password = getpass.getpass("Phrase de passe : ")
+            if args.action == "encrypt":
+                if password != getpass.getpass("Confirmer : "):
+                    raise ValueError("Les phrases de passe diffèrent.")
+                encrypt_file(args.source, args.output, password)
+                print("Fichier chiffré et authentifié. Source conservée.")
+            elif args.action == "decrypt":
+                decrypt_file(args.source, args.output, password)
+                print("Fichier authentifié et déchiffré. Vérifier ensuite le ZIP si applicable.")
+            else:
+                size = verify_encrypted(args.source, password)
+                print(f"Authentification réussie ({size} octets de données).")
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")
         else:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+- Enveloppe .mtenc AES-256-GCM facultative, phrase de passe et dérivation PBKDF2.
+- Chiffrement, vérification et déchiffrement GUI/CLI ; sources conservées.
+- Contrôle avant publication, gestion des fichiers altérés, tests synthétiques.
+
 ## 0.4.0
 - Profils de sauvegarde JSON, réutilisation et remplacement de l'export.
 - Différentiels à base unique, reconstruction et restauration vérifiées.

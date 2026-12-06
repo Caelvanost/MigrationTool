@@ -7,3 +7,5 @@ R9 Réutiliser les affectations entre exports avec un fichier de classement port
 R13 Résoudre les métadonnées de projet non ambiguës. R14 Inventorier les références structurées de fichiers et signaler absences et ambiguïtés. R15 Exporter uniquement les pièces jointes liées aux chats sélectionnés sans intégrer le compte entier.
 
 R16 Créer un différentiel de deux snapshots vérifiés, reconstruire une archive complète et refuser une base incorrecte ou une charge altérée. R17 Réutiliser les paramètres de sauvegarde avec remplacement de l'export, contrôle du périmètre et non-écrasement.
+
+R18 Chiffrer/authentifier les fichiers par phrase de passe avec sel et nonce aléatoires. R19 Refuser les conteneurs altérés, tronqués, mauvais mots de passe et destinations existantes. R20 Ne jamais enregistrer les mots de passe ni publier de clair non authentifié ; maintenir la lecture des ZIP ordinaires sans dépendance optionnelle.

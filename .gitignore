@@ -17,3 +17,5 @@ classification*.json
 
 profil*.json
 profile*.json
+
+*.mtenc

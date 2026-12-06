@@ -7,3 +7,5 @@ Depuis 0.2.0, l'utilisateur peut conserver ses classements dans un fichier porta
 En 0.3.0, l'export sélectif permet d'éviter d'inclure le compte entier dans une sauvegarde de projet. Les formats inconnus ne sont pas devinés.
 
 En 0.4.0, la sauvegarde différentielle conserve les modifications par rapport à une archive complète unique ; l'utilisateur doit conserver cette base. Les profils ne sont pas des tâches automatiques, ni des copies de conversations.
+
+En 0.5.0, l'enveloppe chiffrée est facultative et indépendante du format de sauvegarde. Les sources en clair restent présentes ; aucune suppression automatique ou récupération de mot de passe.

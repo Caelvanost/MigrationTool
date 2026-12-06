@@ -1,4 +1,4 @@
-# MigrationTool v0.4.0
+# MigrationTool v0.5.0
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -9,7 +9,7 @@ Depuis PowerShell, après clonage :
     cd MigrationTool
     py -3 -m migrationtool
 
-Aucune dépendance pip. Sous Linux, Tkinter peut nécessiter le paquet python3-tk.
+Aucune dépendance pip pour les ZIP non chiffrés. Pour le chiffrement : python -m pip install -r requirements-crypto.txt. Sous Linux, Tkinter peut nécessiter le paquet python3-tk.
 
 1. Demander l'export de données ChatGPT depuis les paramètres du compte.
 2. Importer le ZIP ou conversations.json. Sélectionner des chats (Ctrl / Shift), leur affecter un projet, puis exporter la sélection.
@@ -61,14 +61,30 @@ Il s'agit d'un différentiel à base unique, pas d'une chaîne incrémentale. La
     py -3 -m migrationtool profile-save profil.json --export export.zip --project "Mon projet" --attachment-mode linked
     py -3 -m migrationtool profile-run profil.json sauvegarde.zip --export nouvel-export.zip
 
+## Chiffrement facultatif
+
+Installer la bibliothèque cryptography :
+
+    py -3 -m pip install -r requirements-crypto.txt
+
+Dans l'interface : « Chiffrer un fichier », « Déchiffrer » et « Vérifier le chiffrement ». Il est possible de protéger un ZIP complet, un différentiel, un profil ou un fichier de classement. Le fichier .mtenc est un conteneur versionné, pas un ZIP standard. La source est toujours conservée. Une phrase de passe d'au moins 12 caractères est exigée pour chiffrer ; privilégier une phrase longue et unique, générée aléatoirement. Ne jamais transmettre le mot de passe dans la ligne de commande. Il est saisi sans écho et n'est pas enregistré.
+
+    py -3 -m migrationtool encrypt sauvegarde.zip sauvegarde.zip.mtenc
+    py -3 -m migrationtool verify-encrypted sauvegarde.zip.mtenc
+    py -3 -m migrationtool decrypt sauvegarde.zip.mtenc sauvegarde-restauree.zip
+    py -3 -m migrationtool verify sauvegarde-restauree.zip
+
+Le conteneur utilise AES-256-GCM, un sel aléatoire de 16 octets, un nonce aléatoire de 12 octets et PBKDF2-HMAC-SHA256 (600 000 itérations). Taille limitée à 55 Gio, lecture par blocs. Le contrôle cryptographique authentifie le fichier complet et son en-tête, pas la validité métier du ZIP interne. Le déchiffrement authentifie avant de créer un fichier temporaire en clair, puis authentifie de nouveau avant publication. Le dossier temporaire est supprimé normalement, mais un arrêt brutal peut laisser des traces ; utiliser un disque chiffré et privé. Les opérations ne suppriment jamais les sources et n'écrasent pas les destinations. La perte de la phrase de passe rend le conteneur irrécupérable.
+
 ## Confidentialité et limites
 
-Les archives sont privées mais **non chiffrées**. Les conversations, sessions, pièces jointes et exports bruts peuvent contenir des secrets même si certains noms de fichiers sont exclus. Ne jamais les publier sur GitHub. Examiner les fichiers et utiliser un stockage chiffré. L'original complet contient potentiellement tous les chats du compte, même si une sélection est active. Les pièces jointes ne sont associées que pour les formats de références reconnus et les correspondances uniques. Les projets sans nom explicite ni correspondance unique de métadonnées restent non classés. La configuration Codex n'est pas copiée automatiquement, car elle peut contenir des secrets. Fournir une copie expurgée dans Documents si nécessaire.
+Les ZIP ordinaires et profils sont **non chiffrés par défaut** ; utiliser l'enveloppe .mtenc si nécessaire. Les conversations, sessions, pièces jointes et exports bruts peuvent contenir des secrets même si certains noms de fichiers sont exclus. Ne jamais les publier sur GitHub. Examiner les fichiers et utiliser un stockage chiffré. L'original complet contient potentiellement tous les chats du compte, même si une sélection est active. Les pièces jointes ne sont associées que pour les formats de références reconnus et les correspondances uniques. Les projets sans nom explicite ni correspondance unique de métadonnées restent non classés. La configuration Codex n'est pas copiée automatiquement, car elle peut contenir des secrets. Fournir une copie expurgée dans Documents si nécessaire.
 
 Markdown et HTML représentent la branche active ; le JSON conserve l'objet complet et ses branches alternatives. Les modèles MEMORY.md, HANDOVER.md et PROJECT_INSTRUCTIONS.md sont à compléter : aucune mémoire serveur n'est extraite. La restauration n'écrit jamais dans les bases de ChatGPT/Codex et ne recrée pas leurs chats natifs. Le classement manuel est conservé dans l'archive et peut être exporté puis rechargé avec un fichier JSON de classement privé. Les identifiants sont hachés ; les conversations sans identifiant stable ne sont reconnues que si leur JSON brut est identique. Les doublons ambigus ne sont jamais affectés automatiquement. L'intégrité SHA-256 détecte les corruptions, pas la falsification malveillante d'un manifeste non signé.
 
 ## Tests
 
+    py -3 -m pip install -r requirements-crypto.txt
     py -3 -m unittest discover -s tests -v
 
 Voir [documentation](docs/INDEX.md) et [passation](docs/HANDOVER.md).
