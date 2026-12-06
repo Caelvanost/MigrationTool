@@ -5,3 +5,5 @@ migrationtool/core.py : parsing JSON et ZIP, branche active, exports, copie de f
  migrationtool/catalog.py : identités de classification stables à partir des IDs officiels hachés, sinon empreinte du JSON canonique, profils JSON explicites et recherche normalisée. L'index plein texte GUI reste en RAM. core.compare_backups vérifie les deux archives avant comparaison de leurs inventaires de fichiers.
 
 export_metadata.py : résolution de métadonnées et références structurées, rapprochement par nom/ID. core.inspect_export fournit le rapport ; create_backup(..., linked_source=...) copie les fichiers uniques dans linked_attachments/ et écrit un index privé. Mode exclusif des options de compte entier.
+
+ differential.py : delta.json (format, empreinte base, manifeste cible, fichiers modifiés et retirés), payload/ ; reconstruction de ZIP schema 1 par vérification des tailles et SHA-256. backup_profiles.py : validation JSON, chargement des options et orchestration du moteur core. Aucune chaîne de deltas ni tâche planifiée.

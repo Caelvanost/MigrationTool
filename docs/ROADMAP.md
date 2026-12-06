@@ -1,6 +1,7 @@
 # Feuille de route
 
-- v0.2.0 : classement portable, recherche et comparaison de snapshots.
-- v0.3.0 : métadonnées explicites, inventaire et export sélectif des pièces jointes.
-- Priorité : validation manuelle Windows, export réel expurgé et extension des adaptateurs à partir de schémas observés.
-- Ensuite : profils de sauvegarde, incrémental avec restauration de chaîne, chiffrement par bibliothèque reconnue et packaging Windows.
+- v0.2.0 : classement portable, recherche et comparaison.
+- v0.3.0 : métadonnées et pièces jointes sélectives.
+- v0.4.0 : profils réutilisables et différentiel à base unique, reconstruction vérifiée.
+- Priorité : validation manuelle Windows et export réel expurgé ; chiffrement par bibliothèque reconnue et packaging Windows.
+- À étudier : incrémental direct depuis les sources, historique multi-versions et indexation de snapshots. Ne pas introduire de chaîne fragile sans bénéfice mesurable.

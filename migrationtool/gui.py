@@ -6,6 +6,8 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups, inspect_export
 from .catalog import save_profile, apply_profile, searchable_content, matches
+from .differential import create_differential, rebuild_full
+from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
 
 class App:
     def __init__(self, root):
@@ -47,6 +49,12 @@ class App:
         profiles.pack(fill="x", pady=4)
         for label, fn in (("Enregistrer le classement", self.save_classification), ("Charger le classement", self.load_classification), ("Inventaire de l’export", self.inspect)):
             b = ttk.Button(profiles, text=label, command=fn)
+            b.pack(side="left", padx=3)
+            self.buttons.append(b)
+        advanced = ttk.Frame(frame)
+        advanced.pack(fill="x", pady=4)
+        for label, fn in (("Créer différentiel", self.make_delta), ("Reconstruire ZIP", self.rebuild), ("Créer profil", self.make_profile), ("Exécuter profil", self.run_profile)):
+            b = ttk.Button(advanced, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
         table = ttk.Frame(frame)
@@ -209,6 +217,79 @@ class App:
             widget.configure(state="disabled")
             self.status.set("Inventaire terminé.")
         self.work(lambda: inspect_export(source, chats), done)
+
+    def zip_pair(self, second_title):
+        first = filedialog.askopenfilename(title="Sauvegarde complète de référence", filetypes=[("ZIP", "*.zip")])
+        if not first:
+            return None
+        second = filedialog.askopenfilename(title=second_title, filetypes=[("ZIP", "*.zip")])
+        if not second:
+            return None
+        output = filedialog.asksaveasfilename(title="Nouveau ZIP", defaultextension=".zip", filetypes=[("ZIP", "*.zip")])
+        return (first, second, output) if output else None
+
+    def make_delta(self):
+        paths = self.zip_pair("Nouvelle sauvegarde complète")
+        if paths:
+            def done(result):
+                self.status.set("Différentiel créé et reconstruction vérifiée.")
+                messagebox.showinfo("Différentiel", f"{result['changed']} fichiers ajoutés/modifiés ; {result['removed']} retirés. Conserver la sauvegarde complète de référence.")
+            self.work(lambda: create_differential(*paths), done)
+
+    def rebuild(self):
+        paths = self.zip_pair("Archive différentielle")
+        if paths:
+            self.work(lambda: rebuild_full(*paths), lambda result: self.report("ZIP complet reconstruit", result))
+
+    def make_profile(self):
+        if self.linked_attachments.get() and (self.original.get() or self.attachments.get()):
+            messagebox.showwarning("Options incompatibles", "Choisir un seul mode de pièces jointes.")
+            return
+        project = simpledialog.askstring("Profil", "Nom exact du projet (vide = tous les chats, pas seulement la sélection) :")
+        if project is None:
+            return
+        classification = None
+        if self.source and messagebox.askyesno("Classement", "Utiliser un fichier de classement JSON déjà enregistré ?"):
+            classification = filedialog.askopenfilename(filetypes=[("JSON", "*.json")])
+            if not classification:
+                return
+        mode = ("linked" if self.linked_attachments.get() else "account" if self.attachments.get()
+                else "original" if self.original.get() else "none")
+        settings = {"export": self.source, "codex": self.codex.get().strip() or None,
+                    "documents": self.documents.get().strip() or None,
+                    "classification": classification, "project": project.strip() or None,
+                    "attachment_mode": mode}
+        path = filedialog.asksaveasfilename(title="Nouveau profil privé", defaultextension=".json", filetypes=[("JSON", "*.json")])
+        if path:
+            def done(_):
+                self.status.set("Profil enregistré.")
+                messagebox.showinfo("Profil", "Les chemins et options sont enregistrés, pas les messages. Garder ce fichier privé.")
+            self.work(lambda: save_backup_profile(path, settings), done)
+
+    def run_profile(self):
+        path = filedialog.askopenfilename(title="Profil de sauvegarde", filetypes=[("JSON", "*.json")])
+        if not path:
+            return
+        try:
+            settings = load_backup_profile(path)
+        except Exception as exc:
+            messagebox.showerror("Profil invalide", str(exc))
+            return
+        override = None
+        if settings["export"] and messagebox.askyesno("Export", "Remplacer l'export ChatGPT par un export plus récent ?"):
+            override = filedialog.askopenfilename(filetypes=[("Export ChatGPT", "*.zip *.json")])
+            if not override:
+                return
+        import json
+        shown = dict(settings)
+        if override:
+            shown["export"] = override
+        if not messagebox.askyesno("Vérifier le périmètre", "Exécuter ce profil ? Les dossiers et options de compte entier peuvent contenir des données privées.\n\n" + json.dumps(shown, ensure_ascii=False, indent=2)):
+            return
+        output = filedialog.asksaveasfilename(title="Nouvelle sauvegarde", defaultextension=".zip", filetypes=[("ZIP", "*.zip")])
+        if output:
+            self.work(lambda: run_backup_profile(settings, output, export_override=override),
+                      lambda result: self.report("Sauvegarde du profil vérifiée", result))
 
     def compare(self):
         a = filedialog.askopenfilename(title="Ancienne sauvegarde", filetypes=[("Sauvegarde ZIP", "*.zip")])

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- Profils de sauvegarde JSON, réutilisation et remplacement de l'export.
+- Différentiels à base unique, reconstruction et restauration vérifiées.
+- GUI et CLI, nouveaux tests synthétiques.
+
 ## 0.3.0
 - Résolution prudente des projets par métadonnées explicites.
 - Inventaire des références de pièces jointes et états de rapprochement.

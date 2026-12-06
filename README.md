@@ -1,4 +1,4 @@
-# MigrationTool v0.3.0
+# MigrationTool v0.4.0
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -45,6 +45,21 @@ Cocher « Pièces jointes liées à la sélection uniquement » pour copier les 
 
     py -3 -m migrationtool inspect export.zip
     py -3 -m migrationtool backup projet.zip --export export.zip --project "Mon projet" --linked-attachments
+
+## Sauvegardes différentielles et profils
+
+Créer deux sauvegardes complètes indépendantes avec le même périmètre. « Créer différentiel » conserve seulement les fichiers ajoutés/modifiés et le manifeste cible (les suppressions sont enregistrées). Le ZIP différentiel dépend de la sauvegarde complète de référence ; ne pas la supprimer. « Reconstruire ZIP » produit un ZIP complet vérifié, puis la restauration habituelle reste disponible. La création vérifie la reconstruction avant publication. Aucun fichier existant n'est écrasé.
+
+    py -3 -m migrationtool delta base.zip nouvelle.zip delta.zip
+    py -3 -m migrationtool rebuild base.zip delta.zip reconstruite.zip
+    py -3 -m migrationtool restore-delta base.zip delta.zip dossier-restaure
+
+Il s'agit d'un différentiel à base unique, pas d'une chaîne incrémentale. La création nécessite les deux archives complètes et de l'espace temporaire pour reconstruire une archive ; elle réduit le stockage conservé, pas le coût de la capture initiale. Vérifier la reconstruction avant de supprimer la nouvelle archive complète.
+
+« Créer profil » enregistre les chemins, le projet exact (ou tous les chats), le fichier de classement facultatif et le mode de pièces jointes. La sélection individuelle de la table n'est pas mémorisée. « Exécuter profil » demande confirmation du périmètre et permet de remplacer l'export par un plus récent. Les profils sont des JSON privés et non chiffrés ; les chemins doivent être accessibles, et aucun lancement automatique n'est prévu.
+
+    py -3 -m migrationtool profile-save profil.json --export export.zip --project "Mon projet" --attachment-mode linked
+    py -3 -m migrationtool profile-run profil.json sauvegarde.zip --export nouvel-export.zip
 
 ## Confidentialité et limites
 

@@ -5,3 +5,5 @@ Le besoin est de changer de compte ChatGPT en conservant l'ancien, sans perdre l
 Depuis 0.2.0, l'utilisateur peut conserver ses classements dans un fichier portable distinct des exports. La comparaison d'archives aide à contrôler les évolutions sans introduire de chaîne de dépendances entre sauvegardes.
 
 En 0.3.0, l'export sélectif permet d'éviter d'inclure le compte entier dans une sauvegarde de projet. Les formats inconnus ne sont pas devinés.
+
+En 0.4.0, la sauvegarde différentielle conserve les modifications par rapport à une archive complète unique ; l'utilisateur doit conserver cette base. Les profils ne sont pas des tâches automatiques, ni des copies de conversations.

@@ -13,3 +13,6 @@
 - ADR-009 : résolution de project_id uniquement sur métadonnées explicites uniques ; priorité au nom direct.
 - ADR-010 : mode sélectif indépendant de l'original complet ; correspondances uniques seulement, index et avertissements.
 - ADR-011 : plafond du manifeste porté à 32 Mio, format schema 1 inchangé.
+
+- ADR-012 : différentiel à base unique plutôt que chaîne incrémentale ; manifeste cible et empreinte canonique du manifeste de base, reconstruction vérifiée avant publication.
+- ADR-013 : profils JSON explicites sans exécution automatique, réutilisables avec remplacement de l'export ; ne pas enregistrer de secrets ni de messages.

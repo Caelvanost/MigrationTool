@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups, inspect_export
 from .catalog import apply_profile, matches, searchable_content
+from .differential import create_differential, rebuild_full, restore_differential
+from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
 
 def main():
     parser = argparse.ArgumentParser(description="MigrationTool : sauvegarde locale")
@@ -27,6 +29,20 @@ def main():
     backup.add_argument("--original", action="store_true", help="Inclure l'export complet du compte")
     backup.add_argument("--attachments", action="store_true", help="Inclure les pièces jointes du compte et l'export complet")
     backup.add_argument("--linked-attachments", action="store_true", help="Copier uniquement les pièces jointes liées aux chats sélectionnés")
+    for action in ("delta", "rebuild", "restore-delta"):
+        cmd = subs.add_parser(action)
+        cmd.add_argument("base")
+        cmd.add_argument("latest" if action == "delta" else "delta")
+        cmd.add_argument("output")
+    profile = subs.add_parser("profile-save")
+    profile.add_argument("profile")
+    for key in ("export", "codex", "documents", "classification", "project"):
+        profile.add_argument("--" + key)
+    profile.add_argument("--attachment-mode", choices=("none", "original", "account", "linked"), default="none")
+    run = subs.add_parser("profile-run")
+    run.add_argument("profile")
+    run.add_argument("output")
+    run.add_argument("--export")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -64,6 +80,22 @@ def main():
                                    original=args.export if args.original or args.attachments else None,
                                    attachments=args.attachments, linked_source=args.export if args.linked_attachments else None)
             print(json.dumps({"conversations": result["conversations"], "warnings": result["warnings"]}, ensure_ascii=False, indent=2))
+        elif args.action == "delta":
+            print(json.dumps(create_differential(args.base, args.latest, args.output), ensure_ascii=False))
+        elif args.action == "rebuild":
+            rebuild_full(args.base, args.delta, args.output)
+            print("Archive complète reconstruite et vérifiée.")
+        elif args.action == "restore-delta":
+            restore_differential(args.base, args.delta, args.output)
+            print("Restauration différentielle terminée.")
+        elif args.action == "profile-save":
+            settings = {key: getattr(args, key) for key in
+                        ("export", "codex", "documents", "classification", "project", "attachment_mode")}
+            save_backup_profile(args.profile, settings)
+            print("Profil enregistré. Garder ce fichier privé.")
+        elif args.action == "profile-run":
+            result = run_backup_profile(load_backup_profile(args.profile), args.output, export_override=args.export)
+            print(json.dumps({"conversations": result["conversations"], "warnings": result["warnings"]}, ensure_ascii=False))
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")
         else:

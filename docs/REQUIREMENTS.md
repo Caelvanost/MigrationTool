@@ -5,3 +5,5 @@ R1 Importer ZIP/JSON officiel. R2 Inventorier et sélectionner les chats, classe
 R9 Réutiliser les affectations entre exports avec un fichier de classement portable. R10 Rechercher les termes dans toutes les branches de contenu sans distinction de casse/accents. R11 Comparer deux snapshots indépendants après vérification intégrale. R12 Ne jamais écraser une classification existante ni créer de cache permanent des messages.
 
 R13 Résoudre les métadonnées de projet non ambiguës. R14 Inventorier les références structurées de fichiers et signaler absences et ambiguïtés. R15 Exporter uniquement les pièces jointes liées aux chats sélectionnés sans intégrer le compte entier.
+
+R16 Créer un différentiel de deux snapshots vérifiés, reconstruire une archive complète et refuser une base incorrecte ou une charge altérée. R17 Réutiliser les paramètres de sauvegarde avec remplacement de l'export, contrôle du périmètre et non-écrasement.

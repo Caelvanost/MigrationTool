@@ -1,3 +1,3 @@
 # État
 
-v0.3.0 : métadonnées explicites de projets, inventaire et sauvegarde des pièces jointes liées à la sélection. Plafond du manifeste augmenté. Tests synthétiques ajoutés ; vérifier les workflows. Les deux runs v0.1.0 ont réussi ; résultats v0.2.0 non confirmés lors de la reprise. Aucune validation manuelle Windows ou export réel. Pas de chiffrement, incrémental ni restauration native. Conserver les sources originales.
+v0.4.0 : profils de sauvegarde et différentiel à base unique implémentés en GUI/CLI ; reconstruction ZIP et restauration différentielle CLI. Les workflows v0.1.0, v0.2.0 et v0.3.0 ont réussi. Nouveaux tests à vérifier. Pas de validation manuelle Windows ni export réel. Pas de chiffrement, incrémental direct ou restauration native. Conserver les sources originales et les bases complètes.
