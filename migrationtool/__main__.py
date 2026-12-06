@@ -7,6 +7,7 @@ from .catalog import apply_profile, matches, searchable_content
 from .differential import create_differential, rebuild_full, restore_differential
 from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
 from .encryption import encrypt_file, decrypt_file, verify_encrypted
+from .codex_schema import diagnose_backup
 
 def main():
     parser = argparse.ArgumentParser(description="MigrationTool : sauvegarde locale")
@@ -50,6 +51,9 @@ def main():
         cmd.add_argument("source")
         if action != "verify-encrypted":
             cmd.add_argument("output")
+    schema = subs.add_parser("codex-schema")
+    schema.add_argument("archive")
+    schema.add_argument("output")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -119,6 +123,9 @@ def main():
             else:
                 size = verify_encrypted(args.source, password)
                 print(f"Authentification réussie ({size} octets de données).")
+        elif args.action == "codex-schema":
+            report = diagnose_backup(args.archive, args.output)
+            print(f"Rapport structurel : {len(report['databases'])} bases analysées.")
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")
         else:

@@ -23,3 +23,5 @@
 - Les bases et métadonnées Codex peuvent contenir des données sensibles ; pas d'expurgation du contenu. Dossiers et bases inconnus non copiés. Les compteurs portent sur les fichiers, non sur les lignes SQLite ni conversations uniques. Fermer l'application : contrôle de stabilité par taille/mtime/inode, pas de snapshot atomique global. Le rôle exact des bases propriétaires n'est pas confirmé.
 
 - L'inventaire des tables est structurel seulement ; pas de décompte de souvenirs ni de correspondance projet/session déduite. Les noms de tables et chemins restent privés. logs_N.sqlite et queue_N.sqlite ne sont pas capturées.
+
+- Les archives antérieures comptent incorrectement les .jsonl.zst dans autres fichiers ; le diagnostic recalcule les compteurs sans modifier le ZIP. Les fichiers sont copiés mais pas encore décompressés en transcriptions. Le rapport structurel ne prouve ni contenu disponible ni associations effectives. Limite 1 Gio par base et 8 Mio par rapport ; copies temporaires en clair, noms de schémas à relire avant partage.

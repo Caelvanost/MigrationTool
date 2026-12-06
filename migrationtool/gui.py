@@ -11,6 +11,7 @@ from .backup_profiles import save_backup_profile, load_backup_profile, run_backu
 from .encryption import encrypt_file, decrypt_file, verify_encrypted
 from .history import History
 from .codex_backup import expand_path
+from .codex_schema import diagnose_backup
 from . import __version__
 
 class App:
@@ -112,6 +113,12 @@ class App:
             b = ttk.Button(row, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
+        diagnostic = ttk.LabelFrame(backup_tab, text="Diagnostic Codex", padding=8)
+        diagnostic.pack(fill="x", pady=6)
+        b = ttk.Button(diagnostic, text="Analyser un ZIP Codex existant", command=self.diagnose_codex)
+        b.pack(side="left", padx=3)
+        self.buttons.append(b)
+        ttk.Label(diagnostic, text="Schéma SQLite uniquement, sans messages.").pack(side="left", padx=8)
         ttk.Label(history_tab, text="Journal facultatif : date UTC, type d'opération et résultat uniquement. Aucun chemin, message ou mot de passe.", wraplength=760).pack(anchor="w", pady=6)
         ttk.Checkbutton(history_tab, text="Enregistrer les opérations pendant cette session", variable=self.record_history).pack(anchor="w")
         history_controls = ttk.Frame(history_tab)
@@ -135,6 +142,25 @@ class App:
         ttk.Label(frame, textvariable=self.status, wraplength=950).pack(anchor="w", pady=6)
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
+
+    def diagnose_codex(self):
+        archive = filedialog.askopenfilename(title="Sauvegarde Codex existante", filetypes=[("ZIP", "*.zip")])
+        if not archive:
+            return
+        output = filedialog.asksaveasfilename(title="Rapport de structure uniquement", initialfile="codex_schema.json",
+                                              defaultextension=".json", filetypes=[("JSON", "*.json")])
+        if not output:
+            return
+        def done(report):
+            counts = report["session_files"]
+            self.status.set("Diagnostic structurel enregistré.")
+            messagebox.showinfo("Diagnostic Codex",
+                f"{len(report['databases'])} bases analysées.\n"
+                f"Sessions : {sum(counts['sessions'].values())}\n"
+                f"Sessions archivées : {sum(counts['archived_sessions'].values())}\n"
+                "Rapport enregistré : codex_schema.json ou nom choisi.\n"
+                "Aucune valeur des lignes exportée. Vérifier le rapport avant partage.")
+        self.work(lambda: diagnose_backup(archive, output), done, "codex-schema")
 
     def update_selection(self):
         self.selection_status.set(f"{len(self.tree.selection())} sélectionnée(s) — {len(self.tree.get_children())} visible(s) / {len(self.chats)} importée(s)")

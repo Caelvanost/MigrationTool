@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+- Comptage corrigé des sessions .jsonl.zst déjà copiées dans les archives.
+- Diagnostic structurel SQLite directement depuis un ZIP vérifié : colonnes, types, clés, sans valeurs applicatives.
+- Recalcul des compteurs de sessions sur anciennes archives, GUI/CLI et trois tests synthétiques.
+
 ## 0.6.2
 - Prise en charge de sqlite/codex.db et sqlite/codex-dev.db avec consolidation WAL.
 - Inventaire des noms de tables SQLite sur les copies privées, sans export séparé du contenu.

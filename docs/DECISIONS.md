@@ -26,3 +26,5 @@
 - ADR-018 : suite au retour de test Windows, sauvegarder les bases Codex reconnues via copie DB+WAL privée puis API SQLite backup et quick_check ; jamais ouvrir la base source via SQLite. Échec de capture connu = pas d'archive publiée. Pas de capture des bases inconnues ni des runtimes.
 
 - ADR-019 : inclure les deux noms de bases observés dans sqlite/ ; conserver logs_N et queue_N hors périmètre faute de besoin confirmé. Inventorier uniquement les noms de tables sur les snapshots, sans interroger les lignes applicatives.
+
+- ADR-020 : compter les rollouts .jsonl.zst au même titre que les JSONL, sans prétendre au nombre de conversations uniques. Diagnostic de schéma sur archives existantes, pas de réexport requis ; exclure valeurs, expressions par défaut, noms de fichiers de sessions et chemins personnels.

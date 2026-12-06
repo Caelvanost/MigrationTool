@@ -15,3 +15,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  codex_backup.py : capture sur liste blanche des répertoires et métadonnées, snapshots SQLite (copie privée DB+WAL, contrôles de stabilité, backup SQLite, quick_check). Le manifeste schema 1 peut contenir codex (compteurs), codex_inventory.json contient les chemins archivés. Pas de migration native ni interprétation des schémas SQLite.
 
  v0.6.2 : liste blanche exacte pour sqlite/codex.db et sqlite/codex-dev.db ; table_inventory lit sqlite_master en lecture seule sur le snapshot consolidé, ajoute databases (path, tables) dans codex_inventory.json. Aucun export de lignes distinct ni déduction de rôle.
+
+ v0.6.3 : codex_schema.py vérifie le ZIP et analyse exclusivement les bases reconnues, une copie temporaire à la fois, SQLite immutable mode=ro. Le rapport ne contient que les structures et compteurs recalculés. capture_codex compte les extensions .jsonl et .jsonl.zst.

@@ -109,8 +109,8 @@ def capture_codex(root, temp, write_local, tree, warnings, secret_path, database
                 warnings.append("Base imbriquée non prise en charge : " + name + "/" + rel)
                 continue
             write_local("codex/" + name + "/" + rel, path)
-            key = ("session_files" if name == "sessions" and path.suffix.lower() == ".jsonl"
-                   else "archived_session_files" if name == "archived_sessions" and path.suffix.lower() == ".jsonl"
+            key = ("session_files" if name == "sessions" and path.name.lower().endswith((".jsonl", ".jsonl.zst"))
+                   else "archived_session_files" if name == "archived_sessions" and path.name.lower().endswith((".jsonl", ".jsonl.zst"))
                    else "memory_files" if name in MEMORY_DIRS
                    else "project_files" if name == ".chatgpt-projects" else "other_files")
             counts[key] += 1
@@ -151,7 +151,7 @@ def capture_codex(root, temp, write_local, tree, warnings, secret_path, database
     if not recognized:
         raise ValueError("Aucune donnée Codex reconnue dans le dossier choisi.")
     if counts["session_files"] + counts["archived_session_files"] == 0:
-        warnings.append("Aucun fichier de session Codex JSONL sauvegardé.")
+        warnings.append("Aucun fichier de session Codex JSONL ou JSONL.ZST sauvegardé.")
     if counts["memory_files"] == 0 and not any(re.fullmatch(r"memories_\d+\.sqlite", p.name, re.I) for p, _ in databases):
         warnings.append("Aucun stockage de mémoire Codex reconnu.")
     return counts

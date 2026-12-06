@@ -15,3 +15,5 @@ R21 Fournir un build Windows x64 autonome GUI/CLI et vérifier le CLI compilé a
 R24 Capturer les métadonnées et bases SQLite Codex reconnues sans modifier les sources, y compris les transactions WAL validées. R25 Distinguer les compteurs ChatGPT et Codex et fournir un inventaire ; refuser le dossier de runtimes utilisé à tort.
 
 R26 Sauvegarder sqlite/codex.db et sqlite/codex-dev.db avec WAL et inventorier les tables des bases sauvegardées sans exporter séparément leurs lignes.
+
+R27 Compter les fichiers de sessions JSONL et JSONL.ZST. R28 Produire un diagnostic des colonnes et relations SQLite depuis un ZIP vérifié, sans valeurs applicatives ni modification des sources.

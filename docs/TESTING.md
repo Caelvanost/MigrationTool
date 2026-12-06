@@ -15,3 +15,5 @@ Les workflows push et pull_request de 772380c (v0.5.0) ont réussi. v0.6.0 : qua
 Les workflows Tests et Windows build de 0ed1842 (v0.6.0) ont réussi, y compris le smoke test CLI. Retour utilisateur : sauvegarde Codex vérifiée mais mémoires en SQLite non capturées. v0.6.1 : cinq tests supplémentaires sur DB+WAL, exclusions/compteurs, refus des runtimes, corruption SQLite et bases inconnues. Résultats CI à vérifier. Pas d'accès aux bases réelles.
 
 Les workflows Tests et Windows build de 37370be (v0.6.1) ont réussi (push et PR). v0.6.2 : nouveau test sur les deux bases sqlite/ avec WAL, inventaire structurel, exclusion logs/queue/auth et récupération de lignes synthétiques. CI à vérifier.
+
+Les workflows Tests et Windows build de 1093ec5 (v0.6.2) ont réussi. v0.6.3 : trois tests supplémentaires (comptage compressé/non compressé, diagnostic sans valeurs/chemins avec clés étrangères et non-écrasement, refus d'une archive sans base). Résultats à vérifier. Aucun schéma réel détaillé ni contenu utilisateur intégré.

@@ -104,6 +104,17 @@ class CodexBackupTests(unittest.TestCase):
                 with closing(sqlite3.connect(restored / "codex" / "sqlite" / name)) as saved:
                     self.assertEqual(saved.execute("SELECT value FROM example").fetchall(), [("private synthetic row",)])
 
+    def test_compressed_session_count(self):
+        for folder in ("sessions", "archived_sessions"):
+            (self.codex / folder).mkdir()
+            (self.codex / folder / "rollout.jsonl.zst").write_bytes(b"synthetic compressed file")
+            (self.codex / folder / "old.jsonl").write_bytes(b"{}")
+        m = create_backup(self.root / "backup.zip", [], codex=self.codex)
+        self.assertEqual(m["codex"]["session_files"], 2)
+        self.assertEqual(m["codex"]["archived_session_files"], 2)
+        self.assertEqual(m["codex"]["other_files"], 0)
+        self.assertFalse(any("Aucun fichier de session" in w for w in m["warnings"]))
+
     def test_unrecognized_db_not_copied(self):
         folder = self.codex / "sqlite"
         folder.mkdir()

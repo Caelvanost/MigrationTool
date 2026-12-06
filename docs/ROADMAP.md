@@ -10,3 +10,5 @@
 - Correctif v0.6.1 : sauvegarde des bases SQLite Codex reconnues, métadonnées et inventaire à la suite d'un test Windows. Valider sur données réelles avant de développer le catalogue des archives.
 
 - v0.6.2 : étendre les bases reconnues et inventorier les tables ; valider sur une archive réelle, puis définir les adaptateurs documentaires sur schémas confirmés.
+
+- v0.6.3 : correction du comptage Zstandard et diagnostic structurel sur ZIP existant. Prochaine priorité : adaptateurs d'export documentaire sur schémas confirmés, décodage Zstandard borné.

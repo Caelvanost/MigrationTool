@@ -6,7 +6,7 @@ from pathlib import Path
 
 OPERATIONS = frozenset({"import", "backup", "verify", "restore", "compare", "delta",
                         "rebuild", "classification-save", "inspect", "profile-save",
-                        "profile-run", "encrypt", "decrypt", "verify-encrypted"})
+                        "profile-run", "codex-schema", "encrypt", "decrypt", "verify-encrypted"})
 LIMIT = 500
 
 def default_path():
