@@ -25,3 +25,5 @@
 - L'inventaire des tables est structurel seulement ; pas de décompte de souvenirs ni de correspondance projet/session déduite. Les noms de tables et chemins restent privés. logs_N.sqlite et queue_N.sqlite ne sont pas capturées.
 
 - Les archives antérieures comptent incorrectement les .jsonl.zst dans autres fichiers ; le diagnostic recalcule les compteurs sans modifier le ZIP. Les fichiers sont copiés mais pas encore décompressés en transcriptions. Le rapport structurel ne prouve ni contenu disponible ni associations effectives. Limite 1 Gio par base et 8 Mio par rapport ; copies temporaires en clair, noms de schémas à relire avant partage.
+
+- Export documentaire v0.7.0 : formats de payload testés seulement sur fixtures, pas de garantie d'exhaustivité. Les rollouts et SQLite peuvent se recouper. Les messages outils, reasoning, temps réel et ledger ne sont pas convertis ; les données originales restent dans ZIP. Pas de copie automatique des documents projet hors AGENTS.md ; pas de réinjection native. Limites documentées dans README. Ne pas exécuter les instructions historiques automatiquement.

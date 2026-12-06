@@ -8,6 +8,7 @@ from .differential import create_differential, rebuild_full, restore_differentia
 from .backup_profiles import save_backup_profile, load_backup_profile, run_backup_profile
 from .encryption import encrypt_file, decrypt_file, verify_encrypted
 from .codex_schema import diagnose_backup
+from .codex_portable import prepare_migration
 
 def main():
     parser = argparse.ArgumentParser(description="MigrationTool : sauvegarde locale")
@@ -54,6 +55,9 @@ def main():
     schema = subs.add_parser("codex-schema")
     schema.add_argument("archive")
     schema.add_argument("output")
+    portable = subs.add_parser("prepare-migration")
+    portable.add_argument("archive")
+    portable.add_argument("destination")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -126,6 +130,9 @@ def main():
         elif args.action == "codex-schema":
             report = diagnose_backup(args.archive, args.output)
             print(f"Rapport structurel : {len(report['databases'])} bases analysées.")
+        elif args.action == "prepare-migration":
+            report = prepare_migration(args.archive, args.destination)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")
         else:

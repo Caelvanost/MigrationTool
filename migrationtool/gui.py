@@ -12,6 +12,7 @@ from .encryption import encrypt_file, decrypt_file, verify_encrypted
 from .history import History
 from .codex_backup import expand_path
 from .codex_schema import diagnose_backup
+from .codex_portable import prepare_migration
 from . import __version__
 
 class App:
@@ -118,7 +119,9 @@ class App:
         b = ttk.Button(diagnostic, text="Analyser un ZIP Codex existant", command=self.diagnose_codex)
         b.pack(side="left", padx=3)
         self.buttons.append(b)
-        ttk.Label(diagnostic, text="Schéma SQLite uniquement, sans messages.").pack(side="left", padx=8)
+        b = ttk.Button(diagnostic, text="Préparer la migration", command=self.prepare_codex)
+        b.pack(side="left", padx=3)
+        self.buttons.append(b)
         ttk.Label(history_tab, text="Journal facultatif : date UTC, type d'opération et résultat uniquement. Aucun chemin, message ou mot de passe.", wraplength=760).pack(anchor="w", pady=6)
         ttk.Checkbutton(history_tab, text="Enregistrer les opérations pendant cette session", variable=self.record_history).pack(anchor="w")
         history_controls = ttk.Frame(history_tab)
@@ -142,6 +145,36 @@ class App:
         ttk.Label(frame, textvariable=self.status, wraplength=950).pack(anchor="w", pady=6)
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
+
+    def prepare_codex(self):
+        archive = filedialog.askopenfilename(title="Sauvegarde Codex existante", filetypes=[("ZIP", "*.zip")])
+        if not archive:
+            return
+        parent = filedialog.askdirectory(title="Dossier parent privé pour la migration")
+        if not parent:
+            return
+        name = simpledialog.askstring("Dossier de migration", "Nom du nouveau dossier :", initialvalue=Path(archive).stem + "-migration")
+        if not name:
+            return
+        from .core import safe_path
+        try:
+            if len(safe_path(name).parts) != 1:
+                raise ValueError("Nom de dossier simple requis.")
+        except ValueError as exc:
+            messagebox.showerror("Dossier", str(exc))
+            return
+        destination = Path(parent) / name
+        if not messagebox.askyesno("Données privées", "Créer des documents lisibles en clair contenant la mémoire et les messages disponibles ? Choisir un emplacement privé. Les sources ne seront pas modifiées."):
+            return
+        def done(report):
+            c = report["counts"]
+            self.status.set("Dossier de migration créé.")
+            messagebox.showinfo("Migration documentaire",
+                f"Projets : {c.get('projects', 0)}\nConversations cataloguées : {c.get('threads', 0)}\n"
+                f"Mémoires : {c.get('memory_rows', 0)}\nTranscriptions SQLite : {c.get('history_transcripts', 0)}\n"
+                f"Transcriptions de sessions : {c.get('rollout_transcripts', 0)} / {c.get('rollout_files', 0)}\n"
+                f"Avertissements : {len(report['warnings'])}\n\nConsulter REPORT.json et RESTORE.md. Ne pas partager les documents privés.")
+        self.work(lambda: prepare_migration(archive, destination), done, "prepare-migration")
 
     def diagnose_codex(self):
         archive = filedialog.askopenfilename(title="Sauvegarde Codex existante", filetypes=[("ZIP", "*.zip")])

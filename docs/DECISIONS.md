@@ -28,3 +28,5 @@
 - ADR-019 : inclure les deux noms de bases observés dans sqlite/ ; conserver logs_N et queue_N hors périmètre faute de besoin confirmé. Inventorier uniquement les noms de tables sur les snapshots, sans interroger les lignes applicatives.
 
 - ADR-020 : compter les rollouts .jsonl.zst au même titre que les JSONL, sans prétendre au nombre de conversations uniques. Diagnostic de schéma sur archives existantes, pas de réexport requis ; exclure valeurs, expressions par défaut, noms de fichiers de sessions et chemins personnels.
+
+- ADR-021 : export documentaire explicite à partir du ZIP vérifié ; liste blanche de colonnes, relations projet/thread explicites, aucune valeur d'authentification ou export de réglages. Ne pas fusionner rollouts et projection SQLite ni inventer de résumé ; préserver les originaux. Décompression Zstandard facultative et bornée.

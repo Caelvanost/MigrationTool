@@ -17,3 +17,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  v0.6.2 : liste blanche exacte pour sqlite/codex.db et sqlite/codex-dev.db ; table_inventory lit sqlite_master en lecture seule sur le snapshot consolidé, ajoute databases (path, tables) dans codex_inventory.json. Aucun export de lignes distinct ni déduction de rôle.
 
  v0.6.3 : codex_schema.py vérifie le ZIP et analyse exclusivement les bases reconnues, une copie temporaire à la fois, SQLite immutable mode=ro. Le rapport ne contient que les structures et compteurs recalculés. capture_codex compte les extensions .jsonl et .jsonl.zst.
+
+ v0.7.0 : codex_portable.py sélectionne les colonnes connues de snapshots SQLite sur copies privées, rend les messages visibles reconnus, lit les rollouts avec zstandard facultatif et produit un dossier privé indépendant. PROJECTS/THREADS/CATALOG, index mémoire, transcriptions séparées, instructions et rapport. Pas de fusion des catalogues ou de réinjection.

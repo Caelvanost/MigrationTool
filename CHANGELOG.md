@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+- Préparation documentaire Codex depuis ZIP existant : projets, threads, mémoires, objectifs et catalogue.
+- Transcriptions partielles SQLite et rollouts JSONL/Zstandard séparées ; instructions AGENTS.md existantes et passation.
+- Rapport de couverture, limites explicites, GUI/CLI et tests synthétiques.
+
 ## 0.6.3
 - Comptage corrigé des sessions .jsonl.zst déjà copiées dans les archives.
 - Diagnostic structurel SQLite directement depuis un ZIP vérifié : colonnes, types, clés, sans valeurs applicatives.

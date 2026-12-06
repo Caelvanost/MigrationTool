@@ -1,4 +1,4 @@
-# MigrationTool v0.6.3
+# MigrationTool v0.7.0
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -39,9 +39,20 @@ Le rapport distingue fichiers de sessions JSONL et JSONL.ZST, fichiers de mémoi
 
 ## Diagnostic d'une sauvegarde Codex existante
 
-Dans Sauvegardes, cliquer sur « Analyser un ZIP Codex existant », sélectionner une archive MigrationTool déjà créée, puis enregistrer codex_schema.json. Aucune nouvelle sauvegarde ni accès à .codex n'est nécessaire. L'outil vérifie le ZIP, analyse les bases reconnues sur copies temporaires et recalcule les nombres de fichiers JSONL/JSONL.ZST. Le rapport contient les noms/types de colonnes, clés primaires et étrangères, sans lignes applicatives, valeurs par défaut, noms de fichiers de sessions ni chemins personnels. Relire avant partage ; les noms de schéma eux-mêmes peuvent être sensibles. Utiliser une destination privée, idéalement chiffrée, pour les copies temporaires. Limite du diagnostic : 1 Gio par base, rapport 8 Mio. Pas encore de décodage Zstandard ni d'export documentaire des conversations Codex.
+Dans Sauvegardes, cliquer sur « Analyser un ZIP Codex existant », sélectionner une archive MigrationTool déjà créée, puis enregistrer codex_schema.json. Aucune nouvelle sauvegarde ni accès à .codex n'est nécessaire. L'outil vérifie le ZIP, analyse les bases reconnues sur copies temporaires et recalcule les nombres de fichiers JSONL/JSONL.ZST. Le rapport contient les noms/types de colonnes, clés primaires et étrangères, sans lignes applicatives, valeurs par défaut, noms de fichiers de sessions ni chemins personnels. Relire avant partage ; les noms de schéma eux-mêmes peuvent être sensibles. Utiliser une destination privée, idéalement chiffrée, pour les copies temporaires. Limite du diagnostic : 1 Gio par base, rapport 8 Mio. Le bouton Préparer la migration décrit ci-dessous réalise un export documentaire distinct.
 
     py -3 -m migrationtool codex-schema sauvegarde.zip codex_schema.json
+
+## Préparer une migration Codex
+
+Dans Sauvegardes, cliquer sur « Préparer la migration », sélectionner un ZIP MigrationTool existant puis choisir un nouveau dossier privé. Aucun accès à Codex en cours ni nouvel export nécessaire. PROJECTS.json, THREADS.json, CATALOG.json, MEMORY.md (index des mémoires), memories/, conversations/, rollouts/, projects/ (instructions AGENTS.md et passation), REPORT.json et RESTORE.md sont produits selon les données disponibles.
+
+Les adaptateurs sélectionnent des colonnes explicites observées dans les schémas SQLite, sans exporter les identifiants de comptes ni paramètres d'authentification. Les transcriptions ne rendent que les messages utilisateur/assistant de formats reconnus. Les rollouts et l'historique SQLite restent séparés : ils peuvent se recouper. Aucun résumé n'est inventé. Les autres fichiers et données non interprétés restent dans le ZIP source. Les relations projet/thread utilisent uniquement les identifiants explicites de la base d'état ; le catalogue complémentaire n'est pas fusionné. Les schémas multiples ne sont pas fusionnés. Le contenu JSON réel reste à valider.
+
+Pour la lecture Zstandard à partir des sources, installer requirements-codex.txt (embarqué dans le build Windows). Les documents générés sont en clair et potentiellement confidentiels, avec instructions historiques non vérifiées. Garder le dossier privé. Limites : 1 Gio/base, 250 000 lignes/table, 16 Mio/ligne et 512 Mio/session décompressée, 4 Gio de documents générés. Les erreurs de décodage et formats non rendus sont comptés dans REPORT.json.
+
+    py -3 -m pip install -r requirements-codex.txt
+    py -3 -m migrationtool prepare-migration sauvegarde.zip dossier-migration
 
 ## Ligne de commande
 

@@ -17,3 +17,5 @@ Les workflows Tests et Windows build de 0ed1842 (v0.6.0) ont réussi, y compris 
 Les workflows Tests et Windows build de 37370be (v0.6.1) ont réussi (push et PR). v0.6.2 : nouveau test sur les deux bases sqlite/ avec WAL, inventaire structurel, exclusion logs/queue/auth et récupération de lignes synthétiques. CI à vérifier.
 
 Les workflows Tests et Windows build de 1093ec5 (v0.6.2) ont réussi. v0.6.3 : trois tests supplémentaires (comptage compressé/non compressé, diagnostic sans valeurs/chemins avec clés étrangères et non-écrasement, refus d'une archive sans base). Résultats à vérifier. Aucun schéma réel détaillé ni contenu utilisateur intégré.
+
+Les workflows Tests et Windows build de 5e91e29 (v0.6.3) ont réussi. v0.7.0 : trois tests synthétiques (roundtrip avec DB, association, mémoire, ordre, Zstandard, absence de compte/raisonnement, non-écrasement ; messages non reconnus ; nettoyage sur échec). CI installe requirements-codex.txt. Résultats à vérifier. Schémas confirmés, valeurs réelles non inspectées.
