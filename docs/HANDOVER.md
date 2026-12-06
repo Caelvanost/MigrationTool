@@ -1,3 +1,3 @@
 # Passation
 
-Lire AGENTS.md, STATUS.md, REQUIREMENTS.md et ARCHITECTURE.md. core.py : archives ; codex_backup.py : capture ; codex_schema.py : diagnostic ; codex_portable.py : export documentaire et rollouts ; autres modules documentés dans INDEX. Vérifier CI v0.7.0 puis recette réelle via bouton Préparer la migration. Demander seulement compteurs et avertissements expurgés, jamais le contenu. Adapter les formats reconnus sans exposer de secrets ni réinjecter les bases dans Codex.
+Lire AGENTS.md, STATUS.md, REQUIREMENTS.md et ARCHITECTURE.md. account_migration.py compare les instantanés vérifiés en lecture seule ; codex_portable.py prépare la récupération documentaire. Vérifier Actions v0.8.0, demander uniquement compteurs et avertissements expurgés et observations de visibilité de l'interface. Ne jamais réinjecter les bases, modifier les identités ni publier les données privées. Les métadonnées créateur ne prouvent pas le compte actif.

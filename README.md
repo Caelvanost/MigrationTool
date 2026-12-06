@@ -1,4 +1,4 @@
-# MigrationTool v0.7.0
+# MigrationTool v0.8.0
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -25,9 +25,9 @@ Aucune dépendance pip pour les ZIP non chiffrés. Pour le chiffrement : python 
 4. Enregistrer un nouveau ZIP, le vérifier, le restaurer dans un nouveau dossier.
 5. Sur le nouveau compte, créer les projets, importer les documents de référence et copier les instructions.
 
-## Interface v0.6.0
+## Interface
 
-Quatre onglets : Conversations, Sauvegardes, Sécurité et Historique. Les tâches en cours affichent une barre d'activité indéterminée (pas un pourcentage). Le compteur distingue la sélection des résultats visibles. Le journal est facultatif, désactivé à chaque lancement, limité à 500 opérations GUI. Il contient seulement l'heure UTC, le type d'opération et le résultat ; ni chemins, ni noms de projets, ni contenu, ni mots de passe. Il est stocké dans %LOCALAPPDATA%/MigrationTool/history.sqlite3 sous Windows et peut être vidé depuis l'onglet Historique. Il ne recense pas les fichiers d'archive ni les opérations CLI.
+Cinq onglets : Conversations, Sauvegardes, Changement de compte, Sécurité et Historique. Les tâches en cours affichent une barre d'activité indéterminée (pas un pourcentage). Le compteur distingue la sélection des résultats visibles. Le journal est facultatif, désactivé à chaque lancement, limité à 500 opérations GUI. Il contient seulement l'heure UTC, le type d'opération et le résultat ; ni chemins, ni noms de projets, ni contenu, ni mots de passe. Il est stocké dans %LOCALAPPDATA%/MigrationTool/history.sqlite3 sous Windows et peut être vidé depuis l'onglet Historique. Il ne recense pas les fichiers d'archive ni les opérations CLI.
 
 ## Données locales Codex récentes
 
@@ -53,6 +53,16 @@ Pour la lecture Zstandard à partir des sources, installer requirements-codex.tx
 
     py -3 -m pip install -r requirements-codex.txt
     py -3 -m migrationtool prepare-migration sauvegarde.zip dossier-migration
+
+## Changer de compte sur le même PC
+
+L'onglet « Changement de compte » propose une procédure guidée, sans modifier l'installation. Réutiliser un ZIP Codex existant créé avant la déconnexion, ou créer une sauvegarde AVANT après fermeture complète de ChatGPT/Codex. Se connecter manuellement au nouveau compte, vérifier les projets et conversations réellement visibles, fermer l'application puis créer une sauvegarde APRÈS. Comparer les deux ZIP et conserver le rapport JSON privé. Il est possible de préparer une récupération documentaire depuis le ZIP AVANT.
+
+Le rapport compare les fichiers par chemin et SHA-256, ainsi que les identifiants de threads/projets présents dans la base d'état, les associations projet et le statut archivé si disponibles. Les tables mémoire et historique sont comparées par présence d'identifiants de conversation et nombre de lignes, pas par contenu. Les métadonnées creator_account_id/creator_user_id, si présentes des deux côtés, sont comparées uniquement dans SQLite ; seules les quantités identiques, différentes ou inconnues sont retournées. Aucun identifiant de compte, titre, chemin personnel, message ou secret n'est exporté. Les références de threads absents/ajoutés sont hachées et correspondent aux noms des transcriptions de la migration documentaire. Le rapport est local et privé.
+
+Un résultat indisponible n'est pas assimilé à zéro. Une ligne conservée peut être masquée par l'application ; le rapport ne détermine ni le compte actif, ni les permissions, ni l'usage effectif de la mémoire. Une absence dans un instantané ne prouve pas une suppression définitive. Aucun changement de compte automatisé, réassociation native, écriture dans .codex ni retour arrière des bases n'est effectué. Pour revenir à l'ancien compte, utiliser la connexion normale de l'application et garder les archives. Ne pas réinjecter les bases.
+
+    py -3 -m migrationtool account-compare avant.zip apres.zip account_comparison.json
 
 ## Ligne de commande
 

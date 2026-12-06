@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+- Onglet Changement de compte : capture avant/après, comparaison et accès à la récupération documentaire.
+- Diagnostic des fichiers, catalogues, associations explicites et présence des lignes mémoire/historique ; aucune modification des identités.
+- Rapport local sans identifiants de compte, ni messages ; quatre tests synthétiques.
+
 ## 0.7.0
 - Préparation documentaire Codex depuis ZIP existant : projets, threads, mémoires, objectifs et catalogue.
 - Transcriptions partielles SQLite et rollouts JSONL/Zstandard séparées ; instructions AGENTS.md existantes et passation.

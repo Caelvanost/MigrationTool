@@ -14,3 +14,5 @@
 - v0.6.3 : correction du comptage Zstandard et diagnostic structurel sur ZIP existant. Prochaine priorité : adaptateurs d'export documentaire sur schémas confirmés, décodage Zstandard borné.
 
 - v0.7.0 : première préparation documentaire depuis les schémas confirmés. Priorité : recette réelle avec rapport de couverture expurgé, ajustement des formats item_json/rollout si nécessaire. Catalogue des archives et historique multi-versions restent à développer.
+
+- v0.8.0 : diagnostic de changement de compte sur même installation (priorité utilisateur), réutilisation ZIP avant et capture après. Recette réelle avant toute autre évolution. Réassociation native non prévue sans méthode officiellement compatible ; catalogue multi-versions encore à développer.

@@ -13,6 +13,7 @@ from .history import History
 from .codex_backup import expand_path
 from .codex_schema import diagnose_backup
 from .codex_portable import prepare_migration
+from .account_migration import compare_accounts
 from . import __version__
 
 class App:
@@ -42,8 +43,8 @@ class App:
         frame.pack(fill="both", expand=True)
         notebook = ttk.Notebook(frame)
         notebook.pack(fill="both", expand=True)
-        chats_tab, backup_tab, security_tab, history_tab = [ttk.Frame(notebook, padding=10) for _ in range(4)]
-        for tab, label in ((chats_tab, "Conversations"), (backup_tab, "Sauvegardes"), (security_tab, "Sécurité"), (history_tab, "Historique")):
+        chats_tab, backup_tab, account_tab, security_tab, history_tab = [ttk.Frame(notebook, padding=10) for _ in range(5)]
+        for tab, label in ((chats_tab, "Conversations"), (backup_tab, "Sauvegardes"), (account_tab, "Changement de compte"), (security_tab, "Sécurité"), (history_tab, "Historique")):
             notebook.add(tab, text=label)
         toolbar = ttk.Frame(chats_tab)
         toolbar.pack(fill="x")
@@ -122,6 +123,21 @@ class App:
         b = ttk.Button(diagnostic, text="Préparer la migration", command=self.prepare_codex)
         b.pack(side="left", padx=3)
         self.buttons.append(b)
+        ttk.Label(account_tab, text="Changement de compte sur ce PC", font=("TkDefaultFont", 14, "bold")).pack(anchor="w", pady=6)
+        ttk.Label(account_tab, text="1. Avant déconnexion : fermer Codex et créer une sauvegarde, ou réutiliser ton ZIP existant.\n"
+                  "2. Se connecter manuellement au nouveau compte. Vérifier les projets visibles, puis fermer Codex.\n"
+                  "3. Créer une sauvegarde après connexion et comparer les deux ZIP.\n"
+                  "Le diagnostic ne modifie aucun fichier Codex et ne transfère pas les droits de compte.",
+                  wraplength=800, justify="left").pack(anchor="w", pady=12)
+        for label, fn in (("Créer sauvegarde AVANT", lambda: self.account_capture("avant")),
+                          ("Créer sauvegarde APRÈS", lambda: self.account_capture("apres")),
+                          ("Comparer AVANT / APRÈS", self.account_compare),
+                          ("Préparer une récupération documentaire", self.prepare_codex)):
+            b = ttk.Button(account_tab, text=label, command=fn)
+            b.pack(anchor="w", fill="x", pady=4)
+            self.buttons.append(b)
+        ttk.Label(account_tab, text="Conserver les archives dans un emplacement privé. Ne jamais écraser .codex, auth.json ou les bases du nouveau compte.",
+                  wraplength=800).pack(anchor="w", pady=12)
         ttk.Label(history_tab, text="Journal facultatif : date UTC, type d'opération et résultat uniquement. Aucun chemin, message ou mot de passe.", wraplength=760).pack(anchor="w", pady=6)
         ttk.Checkbutton(history_tab, text="Enregistrer les opérations pendant cette session", variable=self.record_history).pack(anchor="w")
         history_controls = ttk.Frame(history_tab)
@@ -145,6 +161,47 @@ class App:
         ttk.Label(frame, textvariable=self.status, wraplength=950).pack(anchor="w", pady=6)
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
+
+    def account_capture(self, phase):
+        import os
+        root = expand_path(self.codex.get().strip() or os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+        if not root.is_dir():
+            messagebox.showwarning("Codex", "Choisir le dossier .codex dans l'onglet Sauvegardes.")
+            return
+        if not messagebox.askyesno("Sauvegarde", f"Capturer l'état {phase} depuis :\n{root}\n\nCodex et ChatGPT doivent être complètement fermés. Continuer ?"):
+            return
+        output = filedialog.asksaveasfilename(title="Nouveau ZIP privé", initialfile="codex-" + phase + ".zip",
+                                              defaultextension=".zip", filetypes=[("ZIP", "*.zip")])
+        if output:
+            self.work(lambda: create_backup(output, [], codex=root),
+                      lambda result: self.report("Sauvegarde " + phase + " vérifiée", result), "backup")
+
+    def account_compare(self):
+        before = filedialog.askopenfilename(title="ZIP AVANT le changement de compte", filetypes=[("ZIP", "*.zip")])
+        if not before:
+            return
+        after = filedialog.askopenfilename(title="ZIP APRÈS le changement de compte", filetypes=[("ZIP", "*.zip")])
+        if not after:
+            return
+        output = filedialog.asksaveasfilename(title="Rapport de diagnostic privé", initialfile="account_comparison.json",
+                                              defaultextension=".json", filetypes=[("JSON", "*.json")])
+        if not output:
+            return
+        def done(report):
+            lines = ["Comparaison des instantanés locaux (avant → après)."]
+            for table, label in (("threads", "Conversations cataloguées"), ("projects", "Projets catalogués")):
+                row = report["state"][table]
+                if row["status"] == "available":
+                    lines.append(f"{label} : {row['before']} → {row['after']} ; absents après : {row['missing']}")
+                else:
+                    lines.append(label + " : comparaison indisponible")
+            for group, label in (("sessions", "Fichiers de sessions"), ("archived_sessions", "Sessions archivées")):
+                row = report["files"][group]
+                lines.append(f"{label} : {row['before']} → {row['after']} ; chemins absents : {row['missing']}")
+            lines.append("Visibilité réelle dans l'application : à vérifier manuellement.")
+            self.status.set("Comparaison de compte enregistrée.")
+            messagebox.showinfo("Diagnostic de compte", "\n".join(lines))
+        self.work(lambda: compare_accounts(before, after, output), done, "account-compare")
 
     def prepare_codex(self):
         archive = filedialog.askopenfilename(title="Sauvegarde Codex existante", filetypes=[("ZIP", "*.zip")])

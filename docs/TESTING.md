@@ -19,3 +19,5 @@ Les workflows Tests et Windows build de 37370be (v0.6.1) ont réussi (push et PR
 Les workflows Tests et Windows build de 1093ec5 (v0.6.2) ont réussi. v0.6.3 : trois tests supplémentaires (comptage compressé/non compressé, diagnostic sans valeurs/chemins avec clés étrangères et non-écrasement, refus d'une archive sans base). Résultats à vérifier. Aucun schéma réel détaillé ni contenu utilisateur intégré.
 
 Les workflows Tests et Windows build de 5e91e29 (v0.6.3) ont réussi. v0.7.0 : trois tests synthétiques (roundtrip avec DB, association, mémoire, ordre, Zstandard, absence de compte/raisonnement, non-écrasement ; messages non reconnus ; nettoyage sur échec). CI installe requirements-codex.txt. Résultats à vérifier. Schémas confirmés, valeurs réelles non inspectées.
+
+Les workflows Tests et Windows build de d558b25 (v0.7.0) ont réussi. v0.8.0 : quatre tests synthétiques sur associations, agrégats créateur, fichiers, mémoire et confidentialité, sources intactes/non-écrasement, base/colonne absente, refus du même ZIP et destination .codex. Résultats à vérifier. Recette réelle : sauvegarde avant, connexion manuelle, observation UI, capture après et comparaison.

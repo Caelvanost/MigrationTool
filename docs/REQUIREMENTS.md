@@ -19,3 +19,5 @@ R26 Sauvegarder sqlite/codex.db et sqlite/codex-dev.db avec WAL et inventorier l
 R27 Compter les fichiers de sessions JSONL et JSONL.ZST. R28 Produire un diagnostic des colonnes et relations SQLite depuis un ZIP vérifié, sans valeurs applicatives ni modification des sources.
 
 R29 Produire un dossier documentaire à partir d'un ZIP Codex vérifié, avec projets, threads, mémoire, objectifs et transcriptions reconnues ; signaler formats non rendus, conserver les sources et refuser l'écrasement. R30 Lire JSONL.ZST en flux borné ; conserver les sources d'historique séparées.
+
+R31 Guider la capture avant/après changement manuel de compte. R32 Comparer présence, empreintes et associations explicites, distinguer données indisponibles et absence. R33 Produire un rapport privé sans valeurs d'identité de compte ni contenu, sans modifier Codex.

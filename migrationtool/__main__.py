@@ -9,6 +9,7 @@ from .backup_profiles import save_backup_profile, load_backup_profile, run_backu
 from .encryption import encrypt_file, decrypt_file, verify_encrypted
 from .codex_schema import diagnose_backup
 from .codex_portable import prepare_migration
+from .account_migration import compare_accounts
 
 def main():
     parser = argparse.ArgumentParser(description="MigrationTool : sauvegarde locale")
@@ -58,6 +59,10 @@ def main():
     portable = subs.add_parser("prepare-migration")
     portable.add_argument("archive")
     portable.add_argument("destination")
+    account = subs.add_parser("account-compare")
+    account.add_argument("before")
+    account.add_argument("after")
+    account.add_argument("output")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -132,6 +137,9 @@ def main():
             print(f"Rapport structurel : {len(report['databases'])} bases analysées.")
         elif args.action == "prepare-migration":
             report = prepare_migration(args.archive, args.destination)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        elif args.action == "account-compare":
+            report = compare_accounts(args.before, args.after, args.output)
             print(json.dumps(report, ensure_ascii=False, indent=2))
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")

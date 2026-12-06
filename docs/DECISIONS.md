@@ -30,3 +30,5 @@
 - ADR-020 : compter les rollouts .jsonl.zst au même titre que les JSONL, sans prétendre au nombre de conversations uniques. Diagnostic de schéma sur archives existantes, pas de réexport requis ; exclure valeurs, expressions par défaut, noms de fichiers de sessions et chemins personnels.
 
 - ADR-021 : export documentaire explicite à partir du ZIP vérifié ; liste blanche de colonnes, relations projet/thread explicites, aucune valeur d'authentification ou export de réglages. Ne pas fusionner rollouts et projection SQLite ni inventer de résumé ; préserver les originaux. Décompression Zstandard facultative et bornée.
+
+- ADR-022 : prioriser le changement de compte sur une installation existante. Comparaison non destructive de deux instantanés, aucune réassociation ni modification de permissions. Comparer les champs créateur uniquement par égalité SQL et agrégats, sans lire les valeurs dans Python. La visibilité et le compte actif restent indéterminés.
