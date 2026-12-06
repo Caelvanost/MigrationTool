@@ -12,3 +12,5 @@ auth.json
 backups/
 restored/
 exports/
+
+classification*.json

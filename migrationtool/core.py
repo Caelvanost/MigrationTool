@@ -23,7 +23,7 @@ def safe_name(value):
     name = re.sub(r"[^\w.-]", "_", str(value), flags=re.UNICODE).strip(" .")
     if not name or name.split(".")[0].upper() in DEVICES:
         name = "item_" + name
-    return name[:70]
+    return name[:70].rstrip(' .') or 'item_'
 
 def safe_path(name):
     if not isinstance(name, str) or "\\" in name or ":" in name or name.startswith("/"):
@@ -72,7 +72,7 @@ class Conversation:
         mapping = self.raw.get("mapping")
         if isinstance(mapping, dict):
             current = self.raw.get("current_node")
-            if current not in mapping:
+            if not isinstance(current, str) or current not in mapping:
                 # Do not silently choose an arbitrary branch.
                 return []
             result, seen = [], set()
@@ -355,3 +355,14 @@ def restore_backup(path, destination):
     except BaseException:
         shutil.rmtree(destination)
         raise
+
+def compare_backups(old, new):
+    """Compare two fully verified independent snapshots by path and digest."""
+    a = verify_backup(old)["files"]
+    b = verify_backup(new)["files"]
+    shared = set(a) & set(b)
+    changed = sorted(name for name in shared if a[name] != b[name])
+    return {"added": sorted(set(b) - set(a)),
+            "removed": sorted(set(a) - set(b)),
+            "changed": changed,
+            "unchanged": len(shared) - len(changed)}

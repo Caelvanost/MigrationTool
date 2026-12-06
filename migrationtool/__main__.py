@@ -1,16 +1,24 @@
 import argparse
 import json
 from pathlib import Path
-from .core import load_export, create_backup, verify_backup, restore_backup
+from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups
+from .catalog import apply_profile, matches, searchable_content
 
 def main():
     parser = argparse.ArgumentParser(description="MigrationTool : sauvegarde locale")
     subs = parser.add_subparsers(dest="action")
     ls = subs.add_parser("list")
     ls.add_argument("export")
+    ls.add_argument("--classification")
+    ls.add_argument("--query")
+    ls.add_argument("--full-text", action="store_true")
+    diff = subs.add_parser("compare")
+    diff.add_argument("old")
+    diff.add_argument("new")
     backup = subs.add_parser("backup")
     backup.add_argument("output")
     backup.add_argument("--export")
+    backup.add_argument("--classification")
     backup.add_argument("--project", help="Filtrer par nom de projet explicite")
     backup.add_argument("--codex")
     backup.add_argument("--documents")
@@ -27,10 +35,20 @@ def main():
             from .gui import launch
             launch()
         elif args.action == "list":
-            for c in load_export(args.export):
-                print(f"{c.key}\t{c.project}\t{c.title}")
+            chats = load_export(args.export)
+            if args.classification:
+                apply_profile(args.classification, chats)
+            for c in chats:
+                if not args.query or matches(c, args.query, searchable_content(c) if args.full_text else None):
+                    print(f"{c.key}\t{c.project}\t{c.title}")
+        elif args.action == "compare":
+            print(json.dumps(compare_backups(args.old, args.new), ensure_ascii=False, indent=2))
         elif args.action == "backup":
             chats = load_export(args.export) if args.export else []
+            if args.classification:
+                if not args.export:
+                    parser.error("--classification exige --export")
+                apply_profile(args.classification, chats)
             if args.project:
                 chats = [c for c in chats if c.project == args.project]
             if (args.original or args.attachments) and not args.export:

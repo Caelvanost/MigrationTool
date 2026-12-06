@@ -4,7 +4,8 @@ import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
-from .core import load_export, create_backup, verify_backup, restore_backup
+from .core import load_export, create_backup, verify_backup, restore_backup, compare_backups
+from .catalog import save_profile, apply_profile, searchable_content, matches
 
 class App:
     def __init__(self, root):
@@ -13,6 +14,9 @@ class App:
         root.geometry("1000x700")
         self.chats = []
         self.source = None
+        self.content_index = {}
+        self.full_text = tk.BooleanVar()
+        self.search_job = None
         self.codex = tk.StringVar()
         self.documents = tk.StringVar()
         self.search = tk.StringVar()
@@ -34,9 +38,16 @@ class App:
             self.buttons.append(b)
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=8)
-        ttk.Label(row, text="Rechercher titre / projet :").pack(side="left")
+        ttk.Label(row, text="Rechercher :").pack(side="left")
         ttk.Entry(row, textvariable=self.search).pack(side="left", fill="x", expand=True, padx=8)
-        self.search.trace_add("write", lambda *_: self.refresh())
+        ttk.Checkbutton(row, text="Contenu (toutes branches)", variable=self.full_text, command=self.refresh).pack(side="left")
+        self.search.trace_add("write", lambda *_: self.schedule_search())
+        profiles = ttk.Frame(frame)
+        profiles.pack(fill="x", pady=4)
+        for label, fn in (("Enregistrer le classement", self.save_classification), ("Charger le classement", self.load_classification)):
+            b = ttk.Button(profiles, text=label, command=fn)
+            b.pack(side="left", padx=3)
+            self.buttons.append(b)
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=("project", "title"), show="headings", selectmode="extended")
@@ -60,12 +71,24 @@ class App:
         ttk.Label(frame, text="Archives non chiffrées : conserver dans un emplacement privé. Fermer Codex avant sa sauvegarde.", wraplength=950).pack(anchor="w", pady=5)
         row = ttk.Frame(frame)
         row.pack(fill="x")
-        for label, fn in (("Vérifier une archive", self.verify), ("Restaurer dans un nouveau dossier", self.restore)):
+        for label, fn in (("Vérifier une archive", self.verify), ("Comparer deux archives", self.compare), ("Restaurer dans un nouveau dossier", self.restore)):
             b = ttk.Button(row, text=label, command=fn)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
         ttk.Label(frame, textvariable=self.status, wraplength=950).pack(anchor="w", pady=6)
+        root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
+
+    def close(self):
+        if self.busy:
+            messagebox.showwarning("Traitement", "Attendre la fin du traitement avant de fermer.")
+            return
+        self.root.destroy()
+
+    def schedule_search(self):
+        if self.search_job is not None:
+            self.root.after_cancel(self.search_job)
+        self.search_job = self.root.after(200, self.refresh)
 
     def pick_dir(self, var):
         path = filedialog.askdirectory(initialdir=str(Path.home()))
@@ -107,6 +130,7 @@ class App:
         if path:
             def done(chats):
                 self.chats = chats
+                self.content_index.clear()
                 self.source = path
                 self.refresh()
                 self.status.set(f"{len(chats)} conversations importées.")
@@ -115,11 +139,17 @@ class App:
     def refresh(self):
         if not hasattr(self, "tree"):
             return
+        self.search_job = None
         old = set(self.tree.selection())
         self.tree.delete(*self.tree.get_children())
-        q = self.search.get().casefold()
+        q = self.search.get()
         for c in self.chats:
-            if q in (c.title + " " + c.project).casefold():
+            content = None
+            if q.strip() and self.full_text.get():
+                if c.key not in self.content_index:
+                    self.content_index[c.key] = searchable_content(c)
+                content = self.content_index[c.key]
+            if matches(c, q, content):
                 self.tree.insert("", "end", iid=c.key, values=(c.project, c.title))
                 if c.key in old:
                     self.tree.selection_add(c.key)
@@ -134,9 +164,52 @@ class App:
             return
         project = simpledialog.askstring("Classer", "Nom du projet :")
         if project and project.strip():
+            if len(project.strip()) > 1024:
+                messagebox.showerror("Projet", "Nom trop long (1024 caractères maximum).")
+                return
             for c in chats:
                 c.project = project.strip()
             self.refresh()
+
+    def save_classification(self):
+        if not self.chats:
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".json", filetypes=[("Classement JSON", "*.json")])
+        if path:
+            chats = list(self.chats)
+            self.work(lambda: save_profile(path, chats),
+                      lambda r: messagebox.showinfo("Classement", f"{r['saved']} affectations enregistrées ; {r['ambiguous']} ambiguës ignorées. Fichier privé, non chiffré."))
+
+    def load_classification(self):
+        if not self.chats:
+            return
+        path = filedialog.askopenfilename(filetypes=[("Classement JSON", "*.json")])
+        if path:
+            try:
+                result = apply_profile(path, self.chats)
+                self.refresh()
+                messagebox.showinfo("Classement", f"{result['matched']} affectations restaurées ; {result['unmatched']} absentes ; {result['ambiguous']} ambiguës.")
+            except Exception as exc:
+                messagebox.showerror("Erreur", str(exc))
+
+    def compare(self):
+        a = filedialog.askopenfilename(title="Ancienne sauvegarde", filetypes=[("Sauvegarde ZIP", "*.zip")])
+        if not a:
+            return
+        b = filedialog.askopenfilename(title="Nouvelle sauvegarde", filetypes=[("Sauvegarde ZIP", "*.zip")])
+        if not b:
+            return
+        def done(result):
+            window = tk.Toplevel(self.root)
+            window.title("Comparaison des sauvegardes")
+            widget = tk.Text(window, wrap="word")
+            widget.pack(fill="both", expand=True)
+            for key, label in (("added", "Ajouts"), ("removed", "Suppressions"), ("changed", "Modifications")):
+                widget.insert("end", f"{label} : {len(result[key])}\n" + "\n".join(result[key]) + "\n\n")
+            widget.insert("end", f"Fichiers inchangés : {result['unchanged']}")
+            widget.configure(state="disabled")
+            self.status.set("Comparaison terminée.")
+        self.work(lambda: compare_backups(a, b), done)
 
     def preview(self):
         chats = self.selected()
@@ -157,7 +230,7 @@ class App:
     def save(self):
         chats = self.selected()
         codex, docs = self.codex.get().strip() or None, self.documents.get().strip() or None
-        if not chats and not codex and not docs:
+        if not chats and not codex and not docs and not self.original.get() and not self.attachments.get():
             messagebox.showwarning("Sélection", "Sélectionner des conversations ou un dossier.")
             return
         attachments = self.attachments.get()

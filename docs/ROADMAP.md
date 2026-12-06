@@ -1,3 +1,6 @@
 # Feuille de route
 
-MVP : validation Windows et export réel expurgé. Ensuite : persistance du classement, recherche plein texte, rapprochement documenté des pièces jointes et projets, profils de sauvegarde, sauvegardes incrémentales, chiffrement et packaging Windows. Ces fonctionnalités ne sont pas encore implémentées. Étudier l'export de configurations expurgées et d'autres variantes de schéma Codex sans modifier les données originales.
+- Terminé en 0.2.0 : classement portable, recherche plein texte toutes branches et comparaison de deux snapshots vérifiés.
+- Priorité : validation manuelle Windows, export réel expurgé, association documentée des pièces jointes et projets.
+- Ensuite : profils de sauvegarde, véritable sauvegarde incrémentale avec restauration de chaîne, chiffrement par bibliothèque reconnue et packaging Windows.
+- Étudier les configurations expurgées et d'autres variantes de schéma Codex, sans modifier les données originales.

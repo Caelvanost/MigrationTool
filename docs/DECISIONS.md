@@ -6,3 +6,6 @@
 - ADR-004 acceptée : classement explicite uniquement ; aucune association conjecturale de fichiers.
 - ADR-005 acceptée : dossiers Codex autorisés explicitement, config.toml exclu par défaut.
 - ADR-006 acceptée : dépôt public limité au code, à la documentation et aux fixtures fictives.
+
+- ADR-007 acceptée : classement exportable explicitement en JSON, identifiants stables hachés, pas de rapprochement automatique des doublons.
+- ADR-008 acceptée : index plein texte en mémoire, incluant les branches alternatives ; comparaison de snapshots autonomes avant toute implémentation incrémentale.
