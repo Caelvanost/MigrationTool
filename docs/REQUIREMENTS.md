@@ -27,3 +27,5 @@ R34 Identifier les différences des fichiers techniques reconnus et comparer les
 R35 Consulter les projets et documents d'un ZIP vérifié sans modifier les sources. R36 Rechercher titres et aperçus, distinguer catalogues et transcriptions, exporter un fichier sans écrasement. R37 Supprimer le cache documentaire à la fermeture normale ; signaler les limites et confidentialité.
 
 R38 Générer un dossier de reprise limité à un projet et aux catégories choisies, avec provenance, empreintes, objectifs et omissions. R39 Fournir un prompt de reprise et copier explicitement celui-ci, sans exécuter de commandes ni modifier le dépôt. R40 Refuser l'écrasement et nettoyer une création échouée.
+
+R41 Détecter les emplacements OpenAI/ChatGPT/Codex locaux et inventorier les formats candidats par métadonnées sans lire les contenus. R42 Exclure les magasins sensibles et liens ; détecter uniquement la présence des dossiers navigateurs. R43 Rapporter les limites, erreurs et compteurs sans noms privés ni identifiants.

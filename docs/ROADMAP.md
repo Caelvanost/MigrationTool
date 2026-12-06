@@ -22,3 +22,5 @@
 - v0.9.0 : bibliothèque locale. v0.9.1 : contexte de reprise explicite par projet ; v0.9.2 : préparation sélective de migration ; v1.0 : stabilisation et distribution.
 
 - v0.9.1 : assistant de reprise documentaire par projet. v0.9.2 : sélection de projets et fichiers de migration ; v1.0 : stabilisation.
+
+- Priorité révisée : v0.9.1.1 inventaire local ; v0.9.1.2 extraction des sources confirmées non sensibles ; v0.9.1.3 assistant de sauvegarde via interface normale ; v0.9.1.4 consolidation export officiel et archives locales ; v0.9.2 migration sélective.

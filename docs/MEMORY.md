@@ -27,3 +27,5 @@ La recette de changement de compte a montré que les fichiers de sessions et de 
 Le retour au compte d'origine a restauré la visibilité de l'organisation sans changement des fichiers de sessions. La bibliothèque indépendante est prioritaire. launch.bat est fourni par l'utilisateur dans la branche et conservé sans modification.
 
 L'assistant de reprise v0.9.1 fournit un dossier documentaire par projet et un prompt à coller manuellement dans une nouvelle conversation. Pas de synthèse automatique ni transfert natif ; le nouvel assistant doit vérifier les sources et l'état du dépôt.
+
+L'utilisateur constate que l'archive Codex ne couvre pas tous les projets du compte et attend l'export officiel. Priorité : inventaire des sources locales et consolidation, sans collecte des identifiants ni exploration des profils navigateurs. Aucun contenu réel n'a été publié.

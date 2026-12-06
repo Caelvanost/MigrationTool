@@ -35,3 +35,5 @@
 - Bibliothèque v0.9.0 : historique partiel, entrées auxiliaires en doublon possibles, recherche limitée aux aperçus 2 Mio (pas de recherche dans gros fichiers ZIP ni binaires). Cache temporaire en clair adjacent au ZIP, susceptible de subsister après arrêt brutal. Pas de gestion multi-archives simultanée, ni de réinjection native. Ouverture manuelle du dossier Windows uniquement.
 
 - v0.9.1 : la passation ne synthétise pas les décisions, contradictions ou tâches actuelles. Le contenu disponible dépend de la couverture de l'extraction. Les objectifs historiques ne sont pas validés. Les sources sont en clair, les binaires exclus, et le prompt contient le chemin local à relire avant envoi.
+
+- Scanner : extensions/noms seulement, pas de preuve du format ou du contenu, emplacements candidats non exhaustifs, erreurs possibles sur chemins protégés, limites de profondeur et d'entrées. Profils navigateurs et caches sensibles volontairement exclus. Aucun transfert de compte.

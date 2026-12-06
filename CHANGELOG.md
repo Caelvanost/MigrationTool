@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1.1
+- Inventaire local des emplacements OpenAI/ChatGPT et Codex, détection de candidats par métadonnées uniquement.
+- Présence des dossiers navigateurs sans parcours des profils ; exclusion des magasins sensibles, liens et points de réanalyse.
+- Rapport expurgé, GUI et CLI local-scan, quatre tests synthétiques.
+
 ## 0.9.1
 - Assistant de reprise par projet : catégories de sources sélectionnables, copie intégrale, index SHA-256, objectifs historiques et contexte.
 - Prompt de reprise et copie explicite dans le presse-papiers ; CLI library-projects et handover.

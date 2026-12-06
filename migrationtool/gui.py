@@ -15,6 +15,7 @@ from .codex_schema import diagnose_backup
 from .codex_portable import prepare_migration
 from .account_migration import compare_accounts
 from .library_gui import LibraryPane
+from .local_scan import save_scan
 from . import __version__
 
 class App:
@@ -44,13 +45,30 @@ class App:
         frame.pack(fill="both", expand=True)
         notebook = ttk.Notebook(frame)
         notebook.pack(fill="both", expand=True)
-        chats_tab, backup_tab, account_tab, library_tab, security_tab, history_tab = [ttk.Frame(notebook, padding=10) for _ in range(6)]
-        for tab, label in ((chats_tab, "Conversations"), (backup_tab, "Sauvegardes"), (account_tab, "Changement de compte"), (library_tab, "Bibliothèque"), (security_tab, "Sécurité"), (history_tab, "Historique")):
+        chats_tab, backup_tab, account_tab, library_tab, scan_tab, security_tab, history_tab = [ttk.Frame(notebook, padding=10) for _ in range(7)]
+        for tab, label in ((chats_tab, "Conversations"), (backup_tab, "Sauvegardes"), (account_tab, "Changement de compte"), (library_tab, "Bibliothèque"), (scan_tab, "Exploration locale"), (security_tab, "Sécurité"), (history_tab, "Historique")):
             notebook.add(tab, text=label)
         toolbar = ttk.Frame(chats_tab)
         toolbar.pack(fill="x")
         self.buttons = []
         self.library_pane = LibraryPane(library_tab, self)
+        ttk.Label(scan_tab, text="Inventaire local des emplacements OpenAI", font=("TkDefaultFont", 14, "bold")).pack(anchor="w", pady=6)
+        ttk.Label(scan_tab, text="Inventaire des fichiers par extension et taille : .codex, dossiers OpenAI/ChatGPT dans AppData et emplacements de packages Windows reconnus. Aucun contenu ouvert. Présence des dossiers de navigateurs uniquement, sans exploration de leurs profils. Les caches et magasins sensibles sont exclus.",
+                  wraplength=850, justify="left").pack(anchor="w", pady=8)
+        b = ttk.Button(scan_tab, text="Analyser les données locales", command=self.scan_local_data)
+        b.pack(anchor="w", pady=6)
+        self.buttons.append(b)
+        scan_frame = ttk.Frame(scan_tab)
+        scan_frame.pack(fill="both", expand=True)
+        self.scan_tree = ttk.Treeview(scan_frame, columns=("source", "status", "files", "mib"), show="headings")
+        for col, label, width in (("source", "Emplacement", 300), ("status", "État", 150), ("files", "Fichiers", 90), ("mib", "Mio", 90)):
+            self.scan_tree.heading(col, text=label)
+            self.scan_tree.column(col, width=width)
+        scroll = ttk.Scrollbar(scan_frame, orient="vertical", command=self.scan_tree.yview)
+        self.scan_tree.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.scan_tree.pack(fill="both", expand=True)
+        ttk.Label(scan_tab, text="Le rapport JSON indique les types estimés, omissions et erreurs. Il ne contient pas les conversations, les identifiants ni les chemins personnels. Relire avant partage.", wraplength=850).pack(anchor="w", pady=8)
         for label, fn in (("Importer ZIP / JSON", self.load), ("Classer la sélection", self.assign),
                           ("Tout sélectionner", lambda: self.tree.selection_set(self.tree.get_children())),
                           ("Lire le chat", self.preview), ("Exporter sélection", self.save)):
@@ -287,6 +305,26 @@ class App:
         if self.search_job is not None:
             self.root.after_cancel(self.search_job)
         self.search_job = self.root.after(200, self.refresh)
+
+    def scan_local_data(self):
+        if self.busy:
+            return
+        output = filedialog.asksaveasfilename(title="Rapport d'inventaire local expurgé", initialfile="local_storage_inventory.json",
+                                              defaultextension=".json", filetypes=[("JSON", "*.json")])
+        if not output:
+            return
+        def done(report):
+            self.scan_tree.delete(*self.scan_tree.get_children())
+            for row in report["sources"]:
+                files = sum(row["bytes"].values())
+                # Counts include additional known-type markers; bytes are disjoint.
+                count = sum(v for k, v in row["counts"].items() if k not in ("known_codex_database", "project_instruction_candidate", "leveldb_directory"))
+                self.scan_tree.insert("", "end", values=(row["source"], row["status"], count, f"{files / 1024**2:.2f}"))
+            for row in report["browsers"]:
+                self.scan_tree.insert("", "end", values=(row["browser"] + " (présence seule)", row["status"], "—", "—"))
+            self.status.set("Inventaire local terminé. Rapport JSON enregistré.")
+            messagebox.showinfo("Exploration locale", "Rapport créé. Aucun fichier de données ouvert ni copié. Relire le JSON avant de le partager.")
+        self.work(lambda: save_scan(output), done, "local-scan")
 
     def detect_codex(self):
         import os

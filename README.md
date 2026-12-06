@@ -1,4 +1,4 @@
-# MigrationTool v0.9.1
+# MigrationTool v0.9.1.1
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -27,7 +27,7 @@ Aucune dépendance pip pour les ZIP non chiffrés. Pour le chiffrement : python 
 
 ## Interface
 
-Six onglets : Conversations, Sauvegardes, Changement de compte, Bibliothèque, Sécurité et Historique. Les tâches en cours affichent une barre d'activité indéterminée (pas un pourcentage). Le compteur distingue la sélection des résultats visibles. Le journal est facultatif, désactivé à chaque lancement, limité à 500 opérations GUI. Il contient seulement l'heure UTC, le type d'opération et le résultat ; ni chemins, ni noms de projets, ni contenu, ni mots de passe. Il est stocké dans %LOCALAPPDATA%/MigrationTool/history.sqlite3 sous Windows et peut être vidé depuis l'onglet Historique. Il ne recense pas les fichiers d'archive ni les opérations CLI.
+Sept onglets : Conversations, Sauvegardes, Changement de compte, Bibliothèque, Exploration locale, Sécurité et Historique. Les tâches en cours affichent une barre d'activité indéterminée (pas un pourcentage). Le compteur distingue la sélection des résultats visibles. Le journal est facultatif, désactivé à chaque lancement, limité à 500 opérations GUI. Il contient seulement l'heure UTC, le type d'opération et le résultat ; ni chemins, ni noms de projets, ni contenu, ni mots de passe. Il est stocké dans %LOCALAPPDATA%/MigrationTool/history.sqlite3 sous Windows et peut être vidé depuis l'onglet Historique. Il ne recense pas les fichiers d'archive ni les opérations CLI.
 
 ## Données locales Codex récentes
 
@@ -80,6 +80,12 @@ Après relecture, utiliser « Copier le prompt de reprise », ouvrir une nouvell
 
     py -3 -m migrationtool library-projects sauvegarde.zip
     py -3 -m migrationtool handover sauvegarde.zip "identifiant-exact" dossier-reprise
+
+## Exploration locale (inventaire uniquement)
+
+Dans Exploration locale, cliquer « Analyser les données locales » et enregistrer local_storage_inventory.json dans un nouveau fichier hors AppData et Codex. L'outil détecte .codex (ou CODEX_HOME), les dossiers OpenAI/ChatGPT dans LocalAppData et AppData, et les dossiers de données de packages Windows dont le nom correspond à un motif ChatGPT. Les dossiers de données des navigateurs Chrome, Edge, Brave et Firefox sont uniquement testés pour leur présence ; aucun profil n'est parcouru. Les noms/extensions et tailles des fichiers servent à classer des candidats, sans lire les contenus, ni ouvrir SQLite/LevelDB, ni copier les fichiers. Les magasins d'authentification, caches sensibles, liens et points de réanalyse sont exclus ; les noms personnels ne figurent pas dans le rapport. Limites : 100 000 entrées et profondeur 12 par emplacement ; l'inventaire ne prouve ni présence ni absence d'un historique complet et peut manquer des installations non reconnues. Relire le rapport avant partage.
+
+    py -3 -m migrationtool local-scan local_storage_inventory.json
 
 ## Ligne de commande
 

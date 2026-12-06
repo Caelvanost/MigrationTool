@@ -1,3 +1,3 @@
 # État
 
-v0.9.1 : assistant de reprise par projet, catégories choisies, sources copiées avec empreintes, contexte, objectifs historiques, prompt et CLI. Tests et build push v0.9.0 réussis ; nouveaux tests et build à vérifier. Recette réelle Windows à effectuer. Aucun transfert natif, aucune synthèse IA automatique. launch.bat conservé. Prochaine priorité : migration sélective v0.9.2.
+v0.9.1.1 : inventaire local par métadonnées uniquement, emplacements OpenAI/ChatGPT/Codex, présence navigateur sans parcours de profils, rapport expurgé. Tests et build push v0.9.1 réussis. Nouveaux tests/build à vérifier ; recette Windows nécessaire. Les archives locales ne couvrent pas tous les projets du compte ; export officiel en attente. Prochaine priorité : analyser le rapport et définir les sources récupérables sans accéder aux magasins de connexion.

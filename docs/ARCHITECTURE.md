@@ -27,3 +27,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  v0.9.0 : project_library.py indexe les entrées ChatGPT du ZIP et les documents Codex générés par codex_portable.py en cache temporaire ; library_gui.py présente projets et entrées, recherche via worker et aperçu borné. Les catalogues restent distincts. Export d'un fichier vérifié, ouverture manuelle d'un dossier local.
 
  v0.9.1 : handover.py assemble les sources d'un projet via ProjectLibrary.export, génère CONTEXT.md, INDEX.json, GOALS.json et PROMPT.md ; export exclusif, empreintes et nettoyage sur échec. La bibliothèque expose les objectifs historiques par projet. GUI et CLI.
+
+ v0.9.1.1 : local_scan.py découvre des racines fixes et packages ChatGPT, inventorie uniquement métadonnées de fichiers en lecture seule et agrège par extension. Aucun contenu ni base ouverte ; présence navigateur seule. GUI et CLI.

@@ -69,6 +69,8 @@ def main():
     handover.add_argument("archive")
     handover.add_argument("project", help="Identifiant exact retourné par library-projects")
     handover.add_argument("destination")
+    scan = subs.add_parser("local-scan")
+    scan.add_argument("output")
     for action in ("verify", "restore"):
         cmd = subs.add_parser(action)
         cmd.add_argument("archive")
@@ -159,6 +161,10 @@ def main():
                     print(json.dumps({"sources": len(report["sources"]), "goals": report["goal_count"]}, ensure_ascii=False))
             finally:
                 lib.close()
+        elif args.action == "local-scan":
+            from .local_scan import save_scan
+            report = save_scan(args.output)
+            print(json.dumps({"sources": len(report["sources"]), "mode": report["mode"]}, ensure_ascii=False))
         elif args.action == "verify":
             print("Archive vérifiée :", verify_backup(args.archive)["conversations"], "conversations")
         else:
