@@ -187,8 +187,12 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
         raise FileExistsError(output)
     if not output.parent.is_dir():
         raise ValueError("Dossier de destination inexistant")
+    for source_root in (codex, documents):
+        if source_root and output.resolve().is_relative_to(Path(source_root).resolve()):
+            raise ValueError("La destination doit être hors des dossiers sources.")
     conversations = list(conversations)
     warnings, entries, index = [], {}, []
+    used_names = set()
     total = 0
     with tempfile.TemporaryDirectory(prefix="migrationtool-", dir=output.parent) as temp:
         staging = Path(temp) / "backup.zip"
@@ -197,8 +201,9 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
                 nonlocal total
                 safe_path(name)
                 key = name.casefold()
-                if any(k.casefold() == key for k in entries):
+                if key in used_names:
                     raise ValueError("Collision de chemins : " + name)
+                used_names.add(key)
                 digest = hashlib.sha256()
                 size = 0
                 with z.open(name, "w", force_zip64=True) as target:
