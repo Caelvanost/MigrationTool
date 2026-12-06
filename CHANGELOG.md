@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+- Prise en charge de sqlite/codex.db et sqlite/codex-dev.db avec consolidation WAL.
+- Inventaire des noms de tables SQLite sur les copies privées, sans export séparé du contenu.
+- Test de non-régression des deux bases supplémentaires et de leurs WAL.
+
 ## 0.6.1
 - Capture de métadonnées et bases SQLite Codex reconnues avec consolidation du WAL sur copie privée.
 - Compteurs Codex distincts, inventaire et détection du dossier .codex.

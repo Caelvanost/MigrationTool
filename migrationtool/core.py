@@ -300,12 +300,15 @@ def create_backup(output, conversations, *, codex=None, documents=None, original
                         continue
                     local("documents/" + rel, p)
             if codex:
-                codex_counts = capture_codex(codex, temp, local, _regular_tree, warnings, secret_path)
+                database_inventory = []
+                codex_counts = capture_codex(codex, temp, local, _regular_tree, warnings, secret_path, database_inventory)
                 put("codex_inventory.json", json_bytes({
                     "counts": codex_counts,
+                    "databases": database_inventory,
                     "files": sorted(name for name in entries if name.startswith("codex/")),
                     "notes": ["Bases SQLite reconnues consolidées avec WAL sur une copie privée.",
                               "Configuration, authentification, caches, runtimes et bases non reconnues non copiés.",
+                              "Inventaire des tables sur les copies SQLite : aucun export séparé de lignes ni interprétation du schéma.",
                               "Les nombres de fichiers ne sont pas des nombres de conversations ou de souvenirs.",
                               "Données privées : sauvegarde documentaire, pas de réinjection dans Codex."]}))
             if original:

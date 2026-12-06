@@ -76,6 +76,34 @@ class CodexBackupTests(unittest.TestCase):
             create_backup(output, [], codex=self.codex)
         self.assertFalse(output.exists())
 
+    def test_nested_codex_databases_and_table_inventory(self):
+        folder = self.codex / "sqlite"
+        folder.mkdir()
+        with closing(sqlite3.connect(folder / "codex.db")) as a, closing(sqlite3.connect(folder / "codex-dev.db")) as b:
+            for conn in (a, b):
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA wal_autocheckpoint=0")
+                conn.execute("CREATE TABLE example (value TEXT)")
+                conn.execute("INSERT INTO example VALUES ('private synthetic row')")
+                conn.commit()
+            for name in ("logs_2.sqlite", "queue_1.sqlite", "auth.json"):
+                (self.codex / name).write_bytes(b"excluded")
+            archive = self.root / "backup.zip"
+            m = create_backup(archive, [], codex=self.codex)
+            self.assertEqual(m["codex"]["sqlite_databases"], 2)
+            self.assertFalse(any("logs_2" in k or "queue_1" in k or "auth.json" in k or k.endswith(("-wal", "-shm")) for k in m["files"]))
+            with zipfile.ZipFile(archive) as z:
+                inventory = json.loads(z.read("codex_inventory.json"))
+            self.assertEqual(inventory["databases"], [
+                {"path": "codex/sqlite/codex-dev.db", "tables": ["example"]},
+                {"path": "codex/sqlite/codex.db", "tables": ["example"]}])
+            self.assertNotIn("private synthetic row", json.dumps(inventory))
+            restored = self.root / "restored"
+            restore_backup(archive, restored)
+            for name in ("codex.db", "codex-dev.db"):
+                with closing(sqlite3.connect(restored / "codex" / "sqlite" / name)) as saved:
+                    self.assertEqual(saved.execute("SELECT value FROM example").fetchall(), [("private synthetic row",)])
+
     def test_unrecognized_db_not_copied(self):
         folder = self.codex / "sqlite"
         folder.mkdir()

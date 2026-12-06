@@ -17,6 +17,7 @@ MEMORY_DIRS = ("memories", "memories_v2")
 EXTRA_DIRS = (".chatgpt-projects", "skills", "rules", "generated_images")
 META_FILES = (".codex-global-state.json", "session_index.jsonl")
 DB_NAME = re.compile(r"(?:memories|state|thread_history|goals)_\d+\.sqlite|\.codex-global-state\.sqlite", re.I)
+NESTED_DB_NAMES = frozenset({"codex.db", "codex-dev.db"})
 MAX_DB_BYTES = 50 * 1024**3
 
 def expand_path(value):
@@ -75,7 +76,16 @@ def snapshot_sqlite(source, target):
         if target.with_name(target.name + "-wal").exists():
             raise ValueError("Snapshot SQLite non autonome.")
 
-def capture_codex(root, temp, write_local, tree, warnings, secret_path):
+def table_inventory(snapshot):
+    """Only table names from the private snapshot; never query application rows."""
+    uri = Path(snapshot).resolve().as_uri() + "?mode=ro&immutable=1"
+    with closing(sqlite3.connect(uri, uri=True)) as conn:
+        conn.execute("PRAGMA query_only=ON")
+        conn.execute("PRAGMA trusted_schema=OFF")
+        rows = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND substr(name,1,7) != 'sqlite_' ORDER BY name").fetchall()
+    return [row[0] for row in rows]
+
+def capture_codex(root, temp, write_local, tree, warnings, secret_path, database_inventory=None):
     """Return inventory of copied files, not counts of unique chats or memories."""
     root = expand_path(root)
     if not root.is_dir() or linked(root):
@@ -122,7 +132,7 @@ def capture_codex(root, temp, write_local, tree, warnings, secret_path):
         if linked(sql_dir) or not sql_dir.is_dir():
             raise ValueError("Dossier sqlite non ordinaire.")
         for path, rel in tree(sql_dir, warnings):
-            if DB_NAME.fullmatch(path.name) and not secret_path(rel):
+            if (DB_NAME.fullmatch(path.name) or rel.casefold() in NESTED_DB_NAMES) and not secret_path(rel):
                 databases.append((path, "sqlite/" + rel))
             elif re.search(r"\.(sqlite3?|db)$", path.name, re.I):
                 warnings.append("Base SQLite non reconnue (non copiée) : sqlite/" + rel)
@@ -132,6 +142,8 @@ def capture_codex(root, temp, write_local, tree, warnings, secret_path):
             snapshot = Path(tmp) / "snapshot.sqlite"
             try:
                 snapshot_sqlite(source, snapshot)
+                if database_inventory is not None:
+                    database_inventory.append({"path": "codex/" + rel, "tables": table_inventory(snapshot)})
             except (OSError, sqlite3.Error, ValueError) as exc:
                 raise ValueError("Impossible de sauvegarder la base " + rel + " : " + str(exc)) from exc
             write_local("codex/" + rel, snapshot)

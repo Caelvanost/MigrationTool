@@ -13,3 +13,5 @@ En 0.5.0, l'enveloppe chiffrée est facultative et indépendante du format de sa
 En 0.6.0, l'objectif est de distribuer une application Windows autonome. Le journal local est facultatif et limité à des métadonnées opérationnelles, sans chemins ni contenu. Les artefacts de CI ne constituent pas une release stable.
 
 Retour utilisateur Windows : le dossier .codex contient sessions, archived_sessions, .chatgpt-projects, sqlite, skills, rules, generated_images, session_index.jsonl et des bases memories_N/state_N/thread_history_N/goals_N ainsi que .codex-global-state. AppData/Local/OpenAI/Codex contient bin et runtimes. Le dossier Roaming correspondant n'existe pas sur cette installation. Aucun contenu de base inspecté. Le correctif v0.6.1 vise ces formats observés sans prétendre à une restauration native.
+
+Un inventaire complémentaire de l'installation Windows a montré sqlite/codex.db et sqlite/codex-dev.db avec WAL ; ces noms sont pris en charge en v0.6.2. Les dossiers de projets contiennent une structure de métadonnées mais aucun schéma ou contenu réel n'a été inspecté. Les identifiants de projets ne sont pas enregistrés dans le dépôt.

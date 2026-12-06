@@ -1,4 +1,4 @@
-# MigrationTool v0.6.1
+# MigrationTool v0.6.2
 
 Sauvegarde documentaire locale de ChatGPT et Codex, sans API ni connexion réseau. Python 3.10+ avec Tkinter. Windows prioritaire, compatible en principe avec les autres plateformes équipées de Tk.
 
@@ -33,9 +33,9 @@ Quatre onglets : Conversations, Sauvegardes, Sécurité et Historique. Les tâch
 
 Choisir le dossier .codex (bouton Détecter .codex, CODEX_HOME ou dossier utilisateur). Fermer complètement Codex/ChatGPT avant la sauvegarde. Ne pas sélectionner AppData/Local/OpenAI/Codex : bin et runtimes sont des composants logiciels, pas des données à migrer.
 
-La capture inclut les sessions, mémoires historiques en dossiers, .chatgpt-projects, skills, rules, generated_images, session_index.jsonl, .codex-global-state.json et les bases reconnues memories_N.sqlite, state_N.sqlite, thread_history_N.sqlite, goals_N.sqlite, .codex-global-state.sqlite à la racine ou dans sqlite/. Les bases SQLite sont consolidées avec leur WAL sur une copie privée puis contrôlées par quick_check. Les bases inconnues, caches, runtimes, identifiants et config.toml sont exclus. Un échec SQLite bloque la publication de la sauvegarde. Aucun schéma propriétaire n'est modifié ou restauré dans l'application.
+La capture inclut les sessions, mémoires historiques en dossiers, .chatgpt-projects, skills, rules, generated_images, session_index.jsonl, .codex-global-state.json et les bases reconnues memories_N.sqlite, state_N.sqlite, thread_history_N.sqlite, goals_N.sqlite, .codex-global-state.sqlite à la racine ou dans sqlite/, ainsi que sqlite/codex.db et sqlite/codex-dev.db. Les bases SQLite sont consolidées avec leur WAL sur une copie privée puis contrôlées par quick_check. Les bases inconnues, caches, runtimes, identifiants et config.toml sont exclus. Un échec SQLite bloque la publication de la sauvegarde. Aucun schéma propriétaire n'est modifié ou restauré dans l'application.
 
-Le rapport distingue fichiers de sessions JSONL, fichiers de mémoire, bases SQLite, fichiers de projets et conversations ChatGPT. codex_inventory.json contient la liste des fichiers copiés. Les compteurs ne mesurent pas les conversations ou souvenirs uniques. Les bases et métadonnées brutes peuvent contenir des informations sensibles même si auth.json est exclu ; conserver l'archive dans un emplacement privé et chiffré. La copie nécessite un espace temporaire suffisant et une source stable.
+Le rapport distingue fichiers de sessions JSONL, fichiers de mémoire, bases SQLite, fichiers de projets et conversations ChatGPT. codex_inventory.json contient la liste des fichiers copiés et, pour chaque base SQLite, les noms de ses tables (pas de lignes ni de définition SQL). Les bases logs_N.sqlite et queue_N.sqlite restent exclues ; leur utilité pour la migration n'est pas établie. Les compteurs ne mesurent pas les conversations ou souvenirs uniques. Les bases et métadonnées brutes peuvent contenir des informations sensibles même si auth.json est exclu ; conserver l'archive dans un emplacement privé et chiffré. La copie nécessite un espace temporaire suffisant et une source stable.
 
 ## Ligne de commande
 

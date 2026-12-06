@@ -13,3 +13,5 @@ export_metadata.py : résolution de métadonnées et références structurées, 
  history.py : SQLite local, liste blanche d'opérations, résultat booléen et horodatage, rétention 500. GUI : quatre onglets, worker unique, barre d'activité. windows_gui.py/windows_cli.py : points d'entrée absolus pour PyInstaller ; scripts/build-windows.ps1 et workflow windows-build.yml assurent compilation, smoke test CLI et artefacts SHA-256.
 
  codex_backup.py : capture sur liste blanche des répertoires et métadonnées, snapshots SQLite (copie privée DB+WAL, contrôles de stabilité, backup SQLite, quick_check). Le manifeste schema 1 peut contenir codex (compteurs), codex_inventory.json contient les chemins archivés. Pas de migration native ni interprétation des schémas SQLite.
+
+ v0.6.2 : liste blanche exacte pour sqlite/codex.db et sqlite/codex-dev.db ; table_inventory lit sqlite_master en lecture seule sur le snapshot consolidé, ajoute databases (path, tables) dans codex_inventory.json. Aucun export de lignes distinct ni déduction de rôle.

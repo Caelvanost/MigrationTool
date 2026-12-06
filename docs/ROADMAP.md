@@ -8,3 +8,5 @@
 - Priorité : validation manuelle de l'exécutable GUI, export réel expurgé, revue de sécurité et préparation d'une release stable. À étudier : incrémental direct, index des archives et historique multi-versions.
 
 - Correctif v0.6.1 : sauvegarde des bases SQLite Codex reconnues, métadonnées et inventaire à la suite d'un test Windows. Valider sur données réelles avant de développer le catalogue des archives.
+
+- v0.6.2 : étendre les bases reconnues et inventorier les tables ; valider sur une archive réelle, puis définir les adaptateurs documentaires sur schémas confirmés.

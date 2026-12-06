@@ -24,3 +24,5 @@
 - ADR-017 : journal SQLite minimal opt-in à chaque session, 500 entrées, aucune donnée utilisateur descriptive. Barre d'activité indéterminée plutôt qu'un pourcentage fictif.
 
 - ADR-018 : suite au retour de test Windows, sauvegarder les bases Codex reconnues via copie DB+WAL privée puis API SQLite backup et quick_check ; jamais ouvrir la base source via SQLite. Échec de capture connu = pas d'archive publiée. Pas de capture des bases inconnues ni des runtimes.
+
+- ADR-019 : inclure les deux noms de bases observés dans sqlite/ ; conserver logs_N et queue_N hors périmètre faute de besoin confirmé. Inventorier uniquement les noms de tables sur les snapshots, sans interroger les lignes applicatives.

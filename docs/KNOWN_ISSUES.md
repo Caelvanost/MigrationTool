@@ -21,3 +21,5 @@
 - Exécutables Windows x64 non signés, artefacts CI temporaires. Test de lancement GUI manuel requis ; smoke test automatisé CLI uniquement.
 
 - Les bases et métadonnées Codex peuvent contenir des données sensibles ; pas d'expurgation du contenu. Dossiers et bases inconnus non copiés. Les compteurs portent sur les fichiers, non sur les lignes SQLite ni conversations uniques. Fermer l'application : contrôle de stabilité par taille/mtime/inode, pas de snapshot atomique global. Le rôle exact des bases propriétaires n'est pas confirmé.
+
+- L'inventaire des tables est structurel seulement ; pas de décompte de souvenirs ni de correspondance projet/session déduite. Les noms de tables et chemins restent privés. logs_N.sqlite et queue_N.sqlite ne sont pas capturées.
